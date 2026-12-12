@@ -9,7 +9,7 @@
 | 버전 | 단계                | 주요 주제                                                      | 상태    |
 | ---- | ------------------- | -------------------------------------------------------------- | ------- |
 | v1   | 모놀리식 + JPA 심화 | 도메인 모델링, 연관관계, 트랜잭션, 쿼리 최적화, GitHub Actions | 진행 중 |
-| v2   | 대규모 트래픽 대응  | 동시성 제어, Redis 캐싱·장바구니, k6, Prometheus, Grafana      | 예정    |
+| v2   | 대규모 트래픽 대응  | 동시성 제어, Redis 캐싱 · 장바구니, k6, Prometheus, Grafana    | 예정    |
 | v3   | AI 확장             | Spring AI, RAG 상품 검색, MCP                                  | 예정    |
 | v4   | MSA 전환            | 서비스 분리, Kafka                                             | 예정    |
 | v5   | Kubernetes 배포     | Helm, Argo CD                                                  | 예정    |
@@ -48,6 +48,7 @@ Testcontainers가 MySQL 컨테이너를 띄우므로 Docker가 실행 중이어�
 
 ## 문서
 
+- [도메인 범위와 결정 사항](docs/domain.md)
 - [설계 결정 기록 (ADR)](docs/adr/README.md)
 
 ## 개발 규칙
