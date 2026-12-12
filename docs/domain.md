@@ -43,10 +43,12 @@
 
 ### 회원
 
-- [ ] v1 인증은 Spring Security + JWT인가, 단순한 헤더 방식인가?
+- [x] v1 인증은 Spring Security + JWT인가, 단순한 헤더 방식인가? → Spring Security + JWT (2026-12-09)
+- [ ] JWT는 어디까지 하는가? (refresh token 사용과 저장 위치, 로그아웃 처리)
 
 ## ADR 후보
 
 - [ADR-0001: 재고 차감 시점](adr/0001-stock-deduction-timing.md) (작성 완료)
 - [ADR-0002: 재고 분리](adr/0002-separate-stock-from-product.md) (작성 완료)
-- ADR-0003: 결제 실패 처리
+- [ADR-0003: 인증 방식](adr/0003-authentication-method.md) (작성 완료)
+- ADR-0004: 결제 실패 처리

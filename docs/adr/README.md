@@ -27,3 +27,4 @@
 | ------------------------------------------- | -------------- | -------- | ---------- |
 | [0001](0001-stock-deduction-timing.md)      | 재고 차감 시점 | Accepted | 2026-12-09 |
 | [0002](0002-separate-stock-from-product.md) | 재고 분리      | Accepted | 2026-12-09 |
+| [0003](0003-authentication-method.md)       | 인증 방식      | Accepted | 2026-12-09 |
