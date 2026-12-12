@@ -49,6 +49,8 @@ Testcontainers가 MySQL 컨테이너를 띄우므로 Docker가 실행 중이어�
 ## 문서
 
 - [도메인 범위와 결정 사항](docs/domain.md)
+- [기능 요구사항](docs/functional-requirements.md)
+- [오류 코드](docs/error-codes.md)
 - [설계 결정 기록 (ADR)](docs/adr/README.md)
 
 ## 개발 규칙
