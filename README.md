@@ -1,2 +1,112 @@
-# koimall
-[KoiMall] 모놀리식에서 MSA, Kubernetes까지 단계적으로 확장하는 이커머스 백엔드
+# KoiMall
+
+모놀리식 이커머스 백엔드에서 시작해 대규모 트래픽 대응, AI 검색, MSA 전환, Kubernetes 배포까지 단계적으로 확장하는 학습 · 포트폴리오 프로젝트입니다.
+
+각 단계마다 **문제를 정의하고 측정하고 해결한 뒤, 수치로 증명하는 과정**을 코드와 문서로 남깁니다.<br>
+기술을 나열하는 대신 "왜 이 선택을 했는가"를 [ADR](docs/adr/README.md)로 기록합니다.
+
+## 진행 단계
+
+| 단계 | 주제               | 핵심 내용                                                              | 상태                 |
+| ---- | ------------------ | ---------------------------------------------------------------------- | -------------------- |
+| 1    | 모놀리식과 JPA     | 회원·상품·재고·주문 도메인, 연관관계 매핑, N+1 재현과 해결             | 설계 완료, 구현 예정 |
+| 2    | 대규모 트래픽 대응 | 동시성 제어(락 방식 비교), Redis 캐싱, k6 부하 테스트와 개선 전후 수치 | 예정                 |
+| 3    | AI 확장            | Spring AI, RAG 기반 자연어 상품 검색                                   | 예정                 |
+| 4    | MSA 전환           | 도메인 분리, 이벤트 기반 협력(Outbox, Saga), 분산 추적                 | 예정                 |
+| 5    | Kubernetes 배포    | Helm, HPA, CI/CD, 부하 테스트로 스케일아웃 효과 검증                   | 예정                 |
+
+현재는 1단계의 설계 문서를 마치고 구현을 시작하는 시점입니다. 2단계부터는 측정 결과를 이 표에 연결합니다.
+
+## 설계 하이라이트
+
+### 처음부터 모듈러 모놀리스
+
+단일 애플리케이션이지만 도메인 경계를 지켜 두어 4단계에서 서비스로 분리하는 비용을 줄입니다.
+
+```
+dev.hkoikoi.koimall
+├── common/            # 전역 예외, 응답 포맷, BaseEntity, 보안 설정
+└── domain/
+    ├── member/
+    ├── product/
+    ├── stock/
+    ├── order/
+    └── ...            # 도메인마다 controller, service, repository, entity, dto
+```
+
+- 도메인 사이에는 Entity를 직접 참조하지 않고 **ID로만** 참조합니다. DB 외래 키도 도메인 안에서만 겁니다.
+- 다른 도메인에 공개하는 것은 `service`와 `dto`뿐입니다. 이 규칙은 ArchUnit 테스트로 검증할 예정입니다.
+- 도메인 간 협력은 1단계에서 공개 Service의 동기 호출이고 4단계에서 이벤트 방식으로 바뀝니다.
+
+### 주요 결정
+
+| 결정        | 요약                                                         | 문서                                                   |
+| ----------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| 패키지 구조 | 도메인 단위 모듈러 모놀리스                                  | [ADR-0001](docs/adr/0001-modular-monolith.md)          |
+| 연관관계    | 도메인 안에서만 연관관계를 맺고 지연 로딩과 단방향이 기본    | [ADR-0002](docs/adr/0002-jpa-association-rules.md)     |
+| 데이터 타입 | `BIGINT` PK, 원 단위 `BIGINT` 금액, UTC 시간, 삭제 기능 없음 | [ADR-0003](docs/adr/0003-identifier-and-data-types.md) |
+| 도메인 협력 | 공개 Service의 동기 호출과 단일 트랜잭션                     | [ADR-0004](docs/adr/0004-domain-collaboration.md)      |
+| 인증        | JWT Access Token 단독, HS256                                 | [ADR-0005](docs/adr/0005-authentication.md)            |
+
+### 일부러 남겨 둔 한계
+
+1단계의 재고 차감은 **락 없이** 구현합니다.<br>
+동시에 주문이 몰리면 초과 판매가 일어날 수 있습니다.<br>
+이를 재현하는 테스트를 먼저 만들어 2단계의 개선 전 기준선으로 씁니다.<br>
+그다음 락 방식을 비교하며 수치로 개선을 증명합니다.
+
+## 기술 스택
+
+| 영역         | 사용 기술                                                              |
+| ------------ | ---------------------------------------------------------------------- |
+| 언어, 런타임 | Java 25                                                                |
+| 프레임워크   | Spring Boot 4.2 (Web MVC, Validation, Data JPA), Spring Security(예정) |
+| 데이터베이스 | MySQL 8.4, Flyway                                                      |
+| 테스트       | JUnit, Testcontainers(실제 MySQL), ArchUnit(예정)                      |
+| 빌드, 실행   | Gradle, Docker Compose                                                 |
+| 계획         | Redis, k6, Prometheus·Grafana, Spring AI, Kafka, Kubernetes            |
+
+## 문서
+
+| 문서                                           | 내용                                             |
+| ---------------------------------------------- | ------------------------------------------------ |
+| [기능 범위](docs/requirements/phase1-scope.md) | 1단계 유스케이스, 역할별 권한, 제외 범위         |
+| [용어집](docs/requirements/glossary.md)        | 도메인 용어와 코드 영문명                        |
+| [도메인 규칙](docs/domain/rules.md)            | 비즈니스 규칙, 주문 상태 전이, 주문 생성 흐름    |
+| [ERD](docs/erd/phase1-erd.md)                  | 테이블 정의와 제약, 도메인 간 ID 참조            |
+| [API 규약](docs/api/conventions.md)            | 응답 포맷, 페이징, 에러 응답, API 문서화         |
+| [에러 코드](docs/api/error-codes.md)           | 에러 코드 목록                                   |
+| [ADR](docs/adr/README.md)                      | 기술 결정 기록과 작성 방법                       |
+| [개발 컨벤션](docs/conventions/development.md) | 브랜치, 커밋, 패키지 구조, 테스트, 아키텍처 규칙 |
+
+## 로컬 실행
+
+> 1단계 구현 전이라 아직 실행할 API가 없습니다. 아래는 개발 환경을 준비하는 방법입니다.
+
+필요한 것은 JDK 25와 Docker입니다.
+
+1. 환경 변수 파일을 만들고 비밀번호를 채웁니다.
+
+   ```bash
+   cp .env.sample .env
+   ```
+
+2. 애플리케이션을 실행합니다. 개발 모드에서는 `spring-boot-docker-compose`가 `compose.yaml`의 MySQL을 자동으로 올립니다.
+
+   ```bash
+   ./gradlew bootRun
+   ```
+
+3. 테스트는 Docker가 켜진 상태에서 실행합니다. Testcontainers가 실제 MySQL 컨테이너를 띄웁니다.
+
+   ```bash
+   ./gradlew test
+   ```
+
+`.env`에는 비밀번호가 들어가므로 저장소에 올리지 않습니다(`.gitignore`에 포함).
+
+## 작업 방식
+
+[GitHub Flow](docs/conventions/development.md)를 따릅니다.<br>
+이슈를 만들고 브랜치에서 작업한 뒤 PR로 `main`에 합칩니다.<br>머지는 **merge commit**으로 해서 브랜치에서 쌓은 커밋 이력이 그대로 남도록 합니다.<br>
+커밋 메시지는 `type(scope): 한글 설명` 형식입니다.
