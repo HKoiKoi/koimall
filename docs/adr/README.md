@@ -41,3 +41,4 @@ KoiMall의 중요한 기술 결정을 "무엇을, 왜, 어떤 대안 대신 선�
 | [0002](0002-jpa-association-rules.md)     | 연관관계는 도메인 안에서만 맺고 지연 로딩과 단방향을 기본으로 한다 | 채택 | 1단계 |
 | [0003](0003-identifier-and-data-types.md) | 식별자, 금액, 시간, 삭제 방식의 기본 원칙을 정한다                 | 채택 | 1단계 |
 | [0004](0004-domain-collaboration.md)      | 도메인 간 협력은 1단계에서 공개 Service의 동기 호출로 처리한다     | 채택 | 1단계 |
+| [0005](0005-authentication.md)            | 인증은 JWT Access Token 단독 방식으로 하고 서명은 HS256을 쓴다     | 채택 | 1단계 |
