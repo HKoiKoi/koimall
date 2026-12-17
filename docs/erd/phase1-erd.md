@@ -3,7 +3,7 @@
 - 상태: 확정
 - 날짜: 2026-12-17
 - 대상 단계: 1단계 모놀리식 + JPA
-- 관련 문서: [도메인 규칙](../domain/rules.md), [용어집](../requirements/glossary.md), [ADR-0002](../adr/0002-jpa-association-rules.md), [ADR-0003](../adr/0003-identifier-and-data-types.md)
+- 관련 문서: [도메인 규칙](../domain/rules.md), [용어집](../requirements/glossary.md), [ADR-0002](../adr/0002-jpa-association-rules.md), [ADR-0003](../adr/0003-identifier-and-data-types.md), [ADR-0006](../adr/0006-pk-column-naming.md)
 
 도메인 규칙과 ADR에서 정한 내용을 테이블로 옮긴다.<br>
 이 문서가 Flyway `V1__init.sql`의 원본이다.
@@ -16,7 +16,7 @@
 ```mermaid
 erDiagram
     members {
-        BIGINT id PK
+        BIGINT member_id PK
         VARCHAR(255) email UK
         VARCHAR(255) password "BCrypt 해시"
         VARCHAR(30) name
@@ -25,13 +25,13 @@ erDiagram
         DATETIME(6) updated_at
     }
     categories {
-        BIGINT id PK
+        BIGINT category_id PK
         VARCHAR(50) name UK
         DATETIME(6) created_at
         DATETIME(6) updated_at
     }
     products {
-        BIGINT id PK
+        BIGINT product_id PK
         BIGINT category_id FK
         VARCHAR(100) name
         TEXT description "NULL 허용"
@@ -41,14 +41,14 @@ erDiagram
         DATETIME(6) updated_at
     }
     stocks {
-        BIGINT id PK
+        BIGINT stock_id PK
         BIGINT product_id UK "ID 참조"
         INT quantity "0 이상"
         DATETIME(6) created_at
         DATETIME(6) updated_at
     }
     orders {
-        BIGINT id PK
+        BIGINT order_id PK
         BIGINT member_id "ID 참조"
         VARCHAR(20) status "ORDERED, CANCELED"
         BIGINT total_price "원 단위"
@@ -56,7 +56,7 @@ erDiagram
         DATETIME(6) updated_at
     }
     order_items {
-        BIGINT id PK
+        BIGINT order_item_id PK
         BIGINT order_id FK
         BIGINT product_id "ID 참조"
         VARCHAR(100) product_name "주문 시점 사본"
@@ -76,18 +76,18 @@ erDiagram
 ## 공통 규칙
 
 모든 테이블이 따르는 원칙이다.<br>
-근거는 ADR-0003이다.
+근거는 ADR-0003과 ADR-0006이다.
 
-| 항목        | 규칙                                                                                                                    |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
-| PK          | `id BIGINT AUTO_INCREMENT`. 엔티티는 `Long`과 `IDENTITY`를 쓴다.                                                        |
-| 생성·수정일 | `created_at`, `updated_at`을 `DATETIME(6) NOT NULL`로 둔다. UTC로 저장하고 앱이 값을 채운다(DB 기본값 없음).            |
-| 금액        | `BIGINT`, 원 단위 정수다.                                                                                               |
-| 수량        | `INT`다. 금액과 달리 합계로 21억을 넘을 일이 없다.                                                                      |
-| 상태값      | `VARCHAR(20)`에 Enum 이름(`STRING`)으로 저장한다.                                                                       |
-| 문자 집합   | `utf8mb4`, 엔진은 `InnoDB`다.                                                                                           |
-| 삭제        | 삭제 기능이 없다. 외래 키의 `ON DELETE`는 기본값(`RESTRICT`)을 쓴다.                                                    |
-| 제약 이름   | 외래 키 `fk_{테이블}_{컬럼}`, 유니크 `uk_{테이블}_{컬럼}`, 체크 `ck_{테이블}_{내용}`, 일반 인덱스 `idx_{테이블}_{컬럼}` |
+| 항목        | 규칙                                                                                                                                                                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PK          | `{단수 테이블명}_id BIGINT AUTO_INCREMENT`. 예: `members`의 PK는 `member_id`다. 다른 테이블이 이 값을 가리키는 컬럼(외래 키, ID 참조)도 같은 이름을 쓴다. 엔티티 필드는 `id`로 두고 `@Column(name = "member_id")`처럼 컬럼 이름을 지정한다. 엔티티는 `Long`과 `IDENTITY`를 쓴다. |
+| 생성·수정일 | `created_at`, `updated_at`을 `DATETIME(6) NOT NULL`로 둔다. UTC로 저장하고 앱이 값을 채운다(DB 기본값 없음).                                                                                                                                                                     |
+| 금액        | `BIGINT`, 원 단위 정수다.                                                                                                                                                                                                                                                        |
+| 수량        | `INT`다. 금액과 달리 합계로 21억을 넘을 일이 없다.                                                                                                                                                                                                                               |
+| 상태값      | `VARCHAR(20)`에 Enum 이름(`STRING`)으로 저장한다.                                                                                                                                                                                                                                |
+| 문자 집합   | `utf8mb4`, 엔진은 `InnoDB`다.                                                                                                                                                                                                                                                    |
+| 삭제        | 삭제 기능이 없다. 외래 키의 `ON DELETE`는 기본값(`RESTRICT`)을 쓴다.                                                                                                                                                                                                             |
+| 제약 이름   | 외래 키 `fk_{테이블}_{컬럼}`, 유니크 `uk_{테이블}_{컬럼}`, 체크 `ck_{테이블}_{내용}`, 일반 인덱스 `idx_{테이블}_{컬럼}`                                                                                                                                                          |
 
 ## 테이블 정의
 
@@ -95,39 +95,39 @@ erDiagram
 
 ### `members`
 
-| 컬럼       | 타입           | NULL | 제약                      | 설명                                                | 규칙  |
-| ---------- | -------------- | ---- | ------------------------- | --------------------------------------------------- | ----- |
-| `id`       | `BIGINT`       | X    | PK                        | 식별자다.                                           |       |
-| `email`    | `VARCHAR(255)` | X    | `uk_members_email` 유니크 | 로그인 ID다. 대소문자를 구분하지 않고 비교한다.     | MB-01 |
-| `password` | `VARCHAR(255)` | X    |                           | BCrypt 해시다. 평문은 저장하지 않는다.              | MB-02 |
-| `name`     | `VARCHAR(30)`  | X    |                           | 이름이다. 1자 이상 30자 이하다.                     | MB-03 |
-| `role`     | `VARCHAR(20)`  | X    |                           | `USER` 또는 `ADMIN`이다. 가입 시 `USER`로 저장한다. | MB-04 |
+| 컬럼        | 타입           | NULL | 제약                      | 설명                                                | 규칙  |
+| ----------- | -------------- | ---- | ------------------------- | --------------------------------------------------- | ----- |
+| `member_id` | `BIGINT`       | X    | PK                        | 식별자다.                                           |       |
+| `email`     | `VARCHAR(255)` | X    | `uk_members_email` 유니크 | 로그인 ID다. 대소문자를 구분하지 않고 비교한다.     | MB-01 |
+| `password`  | `VARCHAR(255)` | X    |                           | BCrypt 해시다. 평문은 저장하지 않는다.              | MB-02 |
+| `name`      | `VARCHAR(30)`  | X    |                           | 이름이다. 1자 이상 30자 이하다.                     | MB-03 |
+| `role`      | `VARCHAR(20)`  | X    |                           | `USER` 또는 `ADMIN`이다. 가입 시 `USER`로 저장한다. | MB-04 |
 
 - MySQL 8.4의 기본 정렬 규칙(`utf8mb4_0900_ai_ci`)은 대소문자를 구분하지 않아 `uk_members_email`이 대소문자만 다른 이메일도 막는다. 앱은 그래도 저장 전에 이메일을 소문자로 바꾼다.
 
 ### `categories`
 
-| 컬럼   | 타입          | NULL | 제약                        | 설명               | 규칙  |
-| ------ | ------------- | ---- | --------------------------- | ------------------ | ----- |
-| `id`   | `BIGINT`      | X    | PK                          | 식별자다.          |       |
-| `name` | `VARCHAR(50)` | X    | `uk_categories_name` 유니크 | 카테고리 이름이다. | CT-01 |
+| 컬럼          | 타입          | NULL | 제약                        | 설명               | 규칙  |
+| ------------- | ------------- | ---- | --------------------------- | ------------------ | ----- |
+| `category_id` | `BIGINT`      | X    | PK                          | 식별자다.          |       |
+| `name`        | `VARCHAR(50)` | X    | `uk_categories_name` 유니크 | 카테고리 이름이다. | CT-01 |
 
 ### `products`
 
-| 컬럼          | 타입           | NULL | 제약                                        | 설명                                | 규칙         |
-| ------------- | -------------- | ---- | ------------------------------------------- | ----------------------------------- | ------------ |
-| `id`          | `BIGINT`       | X    | PK                                          | 식별자다.                           |              |
-| `category_id` | `BIGINT`       | X    | `fk_products_category_id` → `categories.id` | 상품은 카테고리 하나에 속한다.      | PD-01        |
-| `name`        | `VARCHAR(100)` | X    |                                             | 상품명이다. 필수이며 100자 이하다.  | PD-02        |
-| `description` | `TEXT`         | O    |                                             | 상품 설명이다.                      |              |
-| `price`       | `BIGINT`       | X    | `ck_products_price`: `price >= 1`           | 현재 판매 가격이다. 원 단위 정수다. | PD-02        |
-| `status`      | `VARCHAR(20)`  | X    |                                             | `ON_SALE` 또는 `STOPPED`이다.       | PD-03, PD-04 |
+| 컬럼          | 타입           | NULL | 제약                                                 | 설명                                | 규칙         |
+| ------------- | -------------- | ---- | ---------------------------------------------------- | ----------------------------------- | ------------ |
+| `product_id`  | `BIGINT`       | X    | PK                                                   | 식별자다.                           |              |
+| `category_id` | `BIGINT`       | X    | `fk_products_category_id` → `categories.category_id` | 상품은 카테고리 하나에 속한다.      | PD-01        |
+| `name`        | `VARCHAR(100)` | X    |                                                      | 상품명이다. 필수이며 100자 이하다.  | PD-02        |
+| `description` | `TEXT`         | O    |                                                      | 상품 설명이다.                      |              |
+| `price`       | `BIGINT`       | X    | `ck_products_price`: `price >= 1`                    | 현재 판매 가격이다. 원 단위 정수다. | PD-02        |
+| `status`      | `VARCHAR(20)`  | X    |                                                      | `ON_SALE` 또는 `STOPPED`이다.       | PD-03, PD-04 |
 
 ### `stocks`
 
 | 컬럼         | 타입     | NULL | 제약                                            | 설명                                            | 규칙         |
 | ------------ | -------- | ---- | ----------------------------------------------- | ----------------------------------------------- | ------------ |
-| `id`         | `BIGINT` | X    | PK                                              | 식별자다.                                       |              |
+| `stock_id`   | `BIGINT` | X    | PK                                              | 식별자다.                                       |              |
 | `product_id` | `BIGINT` | X    | `uk_stocks_product_id` 유니크. **외래 키 없음** | 상품 하나에 재고가 하나다. 도메인 간 ID 참조다. | ST-01        |
 | `quantity`   | `INT`    | X    | `ck_stocks_quantity`: `quantity >= 0`           | 지금 판매할 수 있는 개수다.                     | ST-02, ST-03 |
 
@@ -135,7 +135,7 @@ erDiagram
 
 | 컬럼          | 타입          | NULL | 제약                                              | 설명                                  | 규칙         |
 | ------------- | ------------- | ---- | ------------------------------------------------- | ------------------------------------- | ------------ |
-| `id`          | `BIGINT`      | X    | PK                                                | 식별자다.                             |              |
+| `order_id`    | `BIGINT`      | X    | PK                                                | 식별자다.                             |              |
 | `member_id`   | `BIGINT`      | X    | `idx_orders_member_id_id`(복합). **외래 키 없음** | 주문한 회원이다. 도메인 간 ID 참조다. | OD-01, OD-14 |
 | `status`      | `VARCHAR(20)` | X    |                                                   | `ORDERED` 또는 `CANCELED`다.          | OD-09, OD-13 |
 | `total_price` | `BIGINT`      | X    | `ck_orders_total_price`: `total_price >= 0`       | 서버가 계산한 총 주문 금액이다.       | OD-06        |
@@ -144,14 +144,14 @@ erDiagram
 
 ### `order_items`
 
-| 컬럼           | 타입           | NULL | 제약                                             | 설명                                  | 규칙  |
-| -------------- | -------------- | ---- | ------------------------------------------------ | ------------------------------------- | ----- |
-| `id`           | `BIGINT`       | X    | PK                                               | 식별자다.                             |       |
-| `order_id`     | `BIGINT`       | X    | `fk_order_items_order_id` → `orders.id`          | 소속 주문이다.                        |       |
-| `product_id`   | `BIGINT`       | X    | **외래 키 없음**                                 | 주문한 상품이다. 도메인 간 ID 참조다. | OD-04 |
-| `product_name` | `VARCHAR(100)` | X    |                                                  | 주문 시점의 상품명 사본이다.          | OD-05 |
-| `order_price`  | `BIGINT`       | X    | `ck_order_items_order_price`: `order_price >= 1` | 주문 시점의 가격 사본이다.            | OD-05 |
-| `quantity`     | `INT`          | X    | `ck_order_items_quantity`: `quantity >= 1`       | 주문 수량이다.                        | OD-03 |
+| 컬럼            | 타입           | NULL | 제약                                             | 설명                                  | 규칙  |
+| --------------- | -------------- | ---- | ------------------------------------------------ | ------------------------------------- | ----- |
+| `order_item_id` | `BIGINT`       | X    | PK                                               | 식별자다.                             |       |
+| `order_id`      | `BIGINT`       | X    | `fk_order_items_order_id` → `orders.order_id`    | 소속 주문이다.                        |       |
+| `product_id`    | `BIGINT`       | X    | **외래 키 없음**                                 | 주문한 상품이다. 도메인 간 ID 참조다. | OD-04 |
+| `product_name`  | `VARCHAR(100)` | X    |                                                  | 주문 시점의 상품명 사본이다.          | OD-05 |
+| `order_price`   | `BIGINT`       | X    | `ck_order_items_order_price`: `order_price >= 1` | 주문 시점의 가격 사본이다.            | OD-05 |
+| `quantity`      | `INT`          | X    | `ck_order_items_quantity`: `quantity >= 1`       | 주문 수량이다.                        | OD-03 |
 
 - `uk_order_items_order_id_product_id (order_id, product_id)` 유니크 제약이 있다. 한 주문에 같은 상품을 두 줄 넣을 수 없다(`OD-03`). `order_id`로 시작하므로 외래 키 `fk_order_items_order_id`의 인덱스 역할도 한다.
 - 주문 상품 금액(`order_price × quantity`)은 저장하지 않고 계산한다. 총 주문 금액은 `orders.total_price`에 있다.
@@ -161,11 +161,11 @@ erDiagram
 DB 외래 키를 걸지 않는 참조다(ADR-0003).<br>
 대상이 존재하는지는 Service가 확인한다.
 
-| 컬럼                     | 가리키는 곳   | 확인하는 곳                                                                  |
-| ------------------------ | ------------- | ---------------------------------------------------------------------------- |
-| `orders.member_id`       | `members.id`  | 인증된 회원의 ID를 쓴다.                                                     |
-| `order_items.product_id` | `products.id` | `OrderService`가 `ProductService`로 상품을 조회해 확인한다(`OD-04`).         |
-| `stocks.product_id`      | `products.id` | `ProductService`가 상품을 등록할 때 `StockService`를 호출해 만든다(`CO-03`). |
+| 컬럼                     | 가리키는 곳           | 확인하는 곳                                                                  |
+| ------------------------ | --------------------- | ---------------------------------------------------------------------------- |
+| `orders.member_id`       | `members.member_id`   | 인증된 회원의 ID를 쓴다.                                                     |
+| `order_items.product_id` | `products.product_id` | `OrderService`가 `ProductService`로 상품을 조회해 확인한다(`OD-04`).         |
+| `stocks.product_id`      | `products.product_id` | `ProductService`가 상품을 등록할 때 `StockService`를 호출해 만든다(`CO-03`). |
 
 ## 엔티티와 연관관계
 
