@@ -1,3 +1,15 @@
 spring:
   application:
     name: KoiMall
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 100
+        query:
+          fail_on_pagination_over_collection_fetch: true
+        jdbc:
+          time_zone: UTC
