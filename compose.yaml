@@ -1,10 +1,28 @@
 services:
   mysql:
-    image: 'mysql:latest'
+    image: "mysql:8.4"
     environment:
-      - 'MYSQL_DATABASE=mydatabase'
-      - 'MYSQL_PASSWORD=secret'
-      - 'MYSQL_ROOT_PASSWORD=verysecret'
-      - 'MYSQL_USER=myuser'
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?.env 파일에 MYSQL_DATABASE가 필요합니다}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env 파일에 MYSQL_ROOT_PASSWORD가 필요합니다}
+      MYSQL_USER: ${MYSQL_USER:?.env 파일에 MYSQL_USER가 필요합니다}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env 파일에 MYSQL_PASSWORD가 필요합니다}
+      TZ: ${TZ:-Asia/Seoul}
     ports:
-      - '3306'
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - "mysql_data:/var/lib/mysql"
+    networks:
+      - "koimall_network"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mysql_data:
+
+networks:
+  koimall_network:
+    driver: bridge
