@@ -133,14 +133,14 @@ erDiagram
 
 ### `orders`
 
-| 컬럼          | 타입          | NULL | 제약                                              | 설명                                  | 규칙         |
-| ------------- | ------------- | ---- | ------------------------------------------------- | ------------------------------------- | ------------ |
-| `order_id`    | `BIGINT`      | X    | PK                                                | 식별자다.                             |              |
-| `member_id`   | `BIGINT`      | X    | `idx_orders_member_id_id`(복합). **외래 키 없음** | 주문한 회원이다. 도메인 간 ID 참조다. | OD-01, OD-14 |
-| `status`      | `VARCHAR(20)` | X    |                                                   | `ORDERED` 또는 `CANCELED`다.          | OD-09, OD-13 |
-| `total_price` | `BIGINT`      | X    | `ck_orders_total_price`: `total_price >= 0`       | 서버가 계산한 총 주문 금액이다.       | OD-06        |
+| 컬럼          | 타입          | NULL | 제약                                                    | 설명                                  | 규칙         |
+| ------------- | ------------- | ---- | ------------------------------------------------------- | ------------------------------------- | ------------ |
+| `order_id`    | `BIGINT`      | X    | PK                                                      | 식별자다.                             |              |
+| `member_id`   | `BIGINT`      | X    | `idx_orders_member_id_order_id`(복합). **외래 키 없음** | 주문한 회원이다. 도메인 간 ID 참조다. | OD-01, OD-14 |
+| `status`      | `VARCHAR(20)` | X    |                                                         | `ORDERED` 또는 `CANCELED`다.          | OD-09, OD-13 |
+| `total_price` | `BIGINT`      | X    | `ck_orders_total_price`: `total_price >= 0`             | 서버가 계산한 총 주문 금액이다.       | OD-06        |
 
-- 복합 인덱스 `idx_orders_member_id_id (member_id, id)`는 "내 주문 목록 최신순"(`O-02`)을 위한 것이다.
+- 복합 인덱스 `idx_orders_member_id_order_id (member_id, order_id)`는 "내 주문 목록 최신순"(`O-02`)을 위한 것이다.
 
 ### `order_items`
 
