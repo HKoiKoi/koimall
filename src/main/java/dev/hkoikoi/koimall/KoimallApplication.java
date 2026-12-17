@@ -9,5 +9,4 @@ public class KoimallApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(KoimallApplication.class, args);
 	}
-
 }

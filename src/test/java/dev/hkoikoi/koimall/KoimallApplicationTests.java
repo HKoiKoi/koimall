@@ -11,5 +11,4 @@ class KoimallApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }
