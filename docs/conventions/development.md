@@ -127,9 +127,33 @@ dev.hkoikoi.koimall
 | 동시성 테스트  | 재고 차감 같은 경합 지점                  | `ExecutorService`와 `CountDownLatch`로 동시에 요청한다.                          |
 | 쿼리 수 테스트 | N+1 재현과 해결                           | 쿼리 수를 세어 해결 전후를 비교한다(ADR-0002).                                   |
 
-- 테스트 클래스와 메서드 이름은 영문으로, `@DisplayName`은 한글로 쓴다. 규칙을 검증하는 테스트는 `@DisplayName`에 규칙 ID를 붙인다. 예: `[OD-07] 재고가 부족하면 주문 전체가 실패한다`.
+### 작성 규칙
+
+- **이름**: 테스트 클래스는 영문 `{대상}Tests`, 메서드는 영문 camelCase로 `{동사}{대상}When{조건}` 형식이다. 예: `rejectWholeOrderWhenStockIsInsufficient`, `rejectProductWhenPriceIsZero`. 동사는 `reject`(거부), `accept`(허용), `create`(생성), `return`(반환)처럼 결과를 나타낸다. 조건이 항상 같은 묶음(예: 마이그레이션 적용 직후의 스키마 검증)은 `...WhenMigrationIsApplied`처럼 통일해도 된다.
+- **`@DisplayName`**: 한글로 `[규칙 ID] 조건이면 결과다` 형식으로 쓴다. 예: `[OD-07] 재고가 부족하면 주문 전체가 실패한다`. 규칙 ID가 없는 설계 결정은 `[ADR-0003]`처럼 ADR 번호를 붙이고, 둘 다 없으면 생략한다.
+- **본문 구조**: `// given`, `// when`, `// then` 주석으로 세 구간을 나눈다. `given`에는 준비 데이터를(구조 검증이면 기대하는 값을), `when`에는 검증할 동작을 한 번만, `then`에는 단언을 둔다.
+- **예외 검증**: `assertThatThrownBy`로 실행과 단언을 한 문장에 묶지 않고, `when`에서 `catchThrowable`로 예외를 받아 `then`에서 `assertThat(thrown)`으로 검사한다. 예외가 나지 않아야 하는 경우는 `assertThat(thrown).isNull()`이다.
+- **DB 제약 위반**: 예외 메시지에 제약 이름(`ck_products_price` 등)이 들어 있는지도 확인한다. 이름 규칙이 함께 검증된다.
+- 단언은 AssertJ를 쓴다.
 - 한 테스트는 한 가지 동작만 검증한다.
 - 동시성 테스트로 문제를 먼저 재현하고 해결한 뒤 같은 테스트로 통과를 확인한다. 1단계의 재현 결과는 2단계 개선 전 기준선이 된다.
+- `TestcontainersConfiguration`은 package-private이다. 다른 패키지의 통합 테스트가 필요해지면 `public`으로 바꾼다.
+
+```java
+@Test
+@DisplayName("[OD-07] 재고가 부족하면 주문 전체가 실패한다")
+void rejectWholeOrderWhenStockIsInsufficient() {
+    // given
+    // 재고가 1개인 상품과 3개를 담은 주문 요청을 준비한다.
+
+    // when
+    Throwable thrown = catchThrowable(() -> orderService.create(request));
+
+    // then
+    assertThat(thrown).isInstanceOf(...);
+    // 재고와 주문이 모두 변하지 않았는지도 확인한다.
+}
+```
 
 ## 6. JPA 필수 설정
 
