@@ -1,5 +1,11 @@
 # KoiMall
 
+[![CI](https://github.com/HKoiKoi/koimall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HKoiKoi/koimall/actions/workflows/ci.yml)
+
+![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+
 모놀리식 이커머스 백엔드에서 시작해 대규모 트래픽 대응, AI 검색, MSA 전환, Kubernetes 배포까지 단계적으로 확장하는 학습 · 포트폴리오 프로젝트입니다.
 
 각 단계마다 **문제를 정의하고 측정하고 해결한 뒤, 수치로 증명하는 과정**을 코드와 문서로 남깁니다.<br>
