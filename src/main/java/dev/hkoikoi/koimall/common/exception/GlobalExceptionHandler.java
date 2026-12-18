@@ -21,13 +21,13 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-	private static @NonNull ProblemDetail toProblemDetail(ErrorCode errorCode, String ex) {
+	private static @NonNull ProblemDetail toProblemDetail(ErrorCode errorCode, String detail) {
 
-		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), ex);
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), detail);
 
 		problemDetail.setTitle(errorCode.getTitle());
 		problemDetail.setProperty("code", errorCode.getCode());
-		
+
 		return problemDetail;
 	}
 
