@@ -5,6 +5,9 @@
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Gradle](https://img.shields.io/badge/Gradle-02303A?logo=gradle&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker_Compose-2496ED?logo=docker&logoColor=white)
+![JPA](https://img.shields.io/badge/JPA_Hibernate-59666C?logo=hibernate&logoColor=white)
 
 모놀리식 이커머스 백엔드에서 시작해 대규모 트래픽 대응, AI 검색, MSA 전환, Kubernetes 배포까지 단계적으로 확장하는 학습 · 포트폴리오 프로젝트입니다.
 
