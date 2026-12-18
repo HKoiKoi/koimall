@@ -77,7 +77,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			? mismatchException.getName()
 			: ex.getPropertyName();
 
-		log.warn("[TypeMismatchException code: {}, field: {}]", errorCode.getCode(), field);
+		log.warn("[TypeMismatchException] code: {}, field: {}", errorCode.getCode(), field);
 
 		ProblemDetail problemDetail = toProblemDetail(errorCode, "요청 값을 확인해 주세요.");
 
