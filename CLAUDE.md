@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 KoiMall은 Spring Boot 4.2, Java 25, MySQL 8.4 기반 이커머스 백엔드다. 모놀리식(1단계)에서 시작해 트래픽 대응, AI 검색, MSA, Kubernetes로 단계별 확장하는 학습·포트폴리오 프로젝트이며, 단계 계획은 [README](README.md)에 있다.
 
-**구현은 막 시작됐다.** 지금 있는 것은 Flyway `V1__init.sql`(스키마)과 `common` 기반(`BaseEntity`, `JpaConfig`)뿐이고, `domain/*` 패키지와 Entity, Controller는 아직 없다. 1단계 설계는 `docs/`에 확정돼 있고 **구현의 기준은 그 문서들이다.** 코드를 쓰기 전에 해당 문서를 먼저 읽는다. 문서와 코드가 어긋나면 코드를 임의로 바꾸지 말고 문서를 먼저 고치거나 사용자에게 확인한다.
+**구현은 막 시작됐다.** 지금 있는 것은 Flyway `V1__init.sql`(스키마)과 `common` 기반(`BaseEntity`, `JpaConfig`, 공통 응답, 전역 예외 처리)뿐이고, `domain/*` 패키지와 Entity, Controller는 아직 없다. 1단계 설계는 `docs/`에 확정돼 있고 **구현의 기준은 그 문서들이다.** 코드를 쓰기 전에 해당 문서를 먼저 읽는다. 문서와 코드가 어긋나면 코드를 임의로 바꾸지 말고 문서를 먼저 고치거나 사용자에게 확인한다.
 
 ## 명령어
 
