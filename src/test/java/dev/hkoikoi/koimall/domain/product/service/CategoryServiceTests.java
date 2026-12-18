@@ -25,6 +25,8 @@ import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceTests {
 
+	private static final Long CATEGORY_ID = 1L;
+
 	@InjectMocks
 	private CategoryService categoryService;
 
@@ -50,16 +52,14 @@ class CategoryServiceTests {
 	void rejectCreationWhenNameExists() {
 
 		// given
-		given(categoryRepository.existsByName("카테고리")).willReturn(true);
+		String name = "카테고리";
+		given(categoryRepository.existsByName(name)).willReturn(true);
 
 		// when
-		Throwable throwable = catchThrowable(() -> categoryService.createCategory(new CategoryCreateRequest("카테고리")));
+		Throwable throwable = catchCreateCategory(name);
 
 		// then
-		assertThat(throwable)
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(ErrorCode.PRODUCT_003);
+		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -72,13 +72,10 @@ class CategoryServiceTests {
 		);
 
 		// when
-		Throwable throwable = catchThrowable(() -> categoryService.createCategory(new CategoryCreateRequest("카테고리")));
+		Throwable throwable = catchCreateCategory("카테고리");
 
 		// then
-		assertThat(throwable)
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(ErrorCode.PRODUCT_003);
+		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -86,18 +83,13 @@ class CategoryServiceTests {
 	void rejectUpdateWhenCategoryDoesNotExist() {
 
 		// given
-		given(categoryRepository.findById(1L)).willReturn(Optional.empty());
+		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.empty());
 
 		// when
-		Throwable throwable = catchThrowable(
-			() -> categoryService.updateCategory(1L, new CategoryUpdateRequest("카테고리"))
-		);
+		Throwable throwable = catchUpdateCategory("카테고리");
 
 		// then
-		assertThat(throwable)
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(ErrorCode.PRODUCT_002);
+		assertBusinessException(throwable, ErrorCode.PRODUCT_002);
 	}
 
 	@Test
@@ -105,19 +97,14 @@ class CategoryServiceTests {
 	void rejectUpdateWhenNameExists() {
 
 		// given
-		given(categoryRepository.findById(1L)).willReturn(Optional.of(Category.create("의류")));
-		given(categoryRepository.existsByNameAndIdNot("잡화", 1L)).willReturn(true);
+		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.of(Category.create("의류")));
+		given(categoryRepository.existsByNameAndIdNot("잡화", CATEGORY_ID)).willReturn(true);
 
 		// when
-		Throwable throwable = catchThrowable(
-			() -> categoryService.updateCategory(1L, new CategoryUpdateRequest("잡화"))
-		);
+		Throwable throwable = catchUpdateCategory("잡화");
 
 		// then
-		assertThat(throwable)
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(ErrorCode.PRODUCT_003);
+		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -125,19 +112,29 @@ class CategoryServiceTests {
 	void rejectUpdateWhenUniqueConstraintIsViolated() {
 
 		// given
-		given(categoryRepository.findById(1L)).willReturn(Optional.of(Category.create("의류")));
+		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.of(Category.create("의류")));
 		willThrow(new DataIntegrityViolationException("duplicate"))
 			.given(categoryRepository).flush();
 
 		// when
-		Throwable throwable = catchThrowable(
-			() -> categoryService.updateCategory(1L, new CategoryUpdateRequest("잡화"))
-		);
+		Throwable throwable = catchUpdateCategory("잡화");
 
 		// then
+		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+	}
+
+	private void assertBusinessException(Throwable throwable, ErrorCode errorCode) {
 		assertThat(throwable)
 			.isInstanceOf(BusinessException.class)
 			.extracting("errorCode")
-			.isEqualTo(ErrorCode.PRODUCT_003);
+			.isEqualTo(errorCode);
+	}
+
+	private Throwable catchCreateCategory(String name) {
+		return catchThrowable(() -> categoryService.createCategory(new CategoryCreateRequest(name)));
+	}
+
+	private Throwable catchUpdateCategory(String name) {
+		return catchThrowable(() -> categoryService.updateCategory(CATEGORY_ID, new CategoryUpdateRequest(name)));
 	}
 }

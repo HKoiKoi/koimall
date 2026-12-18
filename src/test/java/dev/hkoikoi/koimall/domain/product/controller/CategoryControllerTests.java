@@ -1,33 +1,25 @@
 package dev.hkoikoi.koimall.domain.product.controller;
 
+import static dev.hkoikoi.koimall.support.ProblemDetailAssertions.*;
 import static org.assertj.core.api.Assertions.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.hkoikoi.koimall.TestcontainersConfiguration;
+import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
+import dev.hkoikoi.koimall.support.IntegrationTestSupport;
 
-@Import(TestcontainersConfiguration.class)
 @Transactional
-@SpringBootTest
-@AutoConfigureMockMvc
-class CategoryControllerTests {
+class CategoryControllerTests extends IntegrationTestSupport {
 
 	private static final String URL = "/api/v1/categories";
-
-	@Autowired
-	private MockMvcTester mockMvcTester;
 
 	@Autowired
 	private CategoryRepository categoryRepository;
@@ -75,22 +67,10 @@ class CategoryControllerTests {
 			.exchange();
 
 		// then
+		assertProblemDetail(result, ErrorCode.COMMON_001);
+
 		assertThat(result)
-			.hasStatus(HttpStatus.BAD_REQUEST)
-			.hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.status",
-				status -> assertThat(status).isEqualTo(HttpStatus.BAD_REQUEST.value())
-			)
-			.hasPathSatisfying("$.code",
-				code -> assertThat(code).isEqualTo("COMMON-001")
-			)
-			.hasPathSatisfying("$.title",
-				title -> assertThat(title).isEqualTo("입력값이 올바르지 않습니다.")
-			)
-			.hasPathSatisfying("$.detail",
-				detail -> assertThat(detail).isEqualTo("요청 값을 확인해 주세요.")
-			)
 			.hasPathSatisfying("$.errors[0].field",
 				field -> assertThat(field).isEqualTo("name")
 			);
@@ -114,21 +94,7 @@ class CategoryControllerTests {
 			.exchange();
 
 		// then
-		assertThat(result)
-			.hasStatus(HttpStatus.CONFLICT)
-			.bodyJson()
-			.hasPathSatisfying("$.status",
-				status -> assertThat(status).isEqualTo(HttpStatus.CONFLICT.value())
-			)
-			.hasPathSatisfying("$.code",
-				code -> assertThat(code).isEqualTo("PRODUCT-003")
-			)
-			.hasPathSatisfying("$.title",
-				title -> assertThat(title).isEqualTo("이미 있는 카테고리 이름입니다.")
-			)
-			.hasPathSatisfying("$.detail",
-				detail -> assertThat(detail).isEqualTo("이미 있는 카테고리 이름입니다.")
-			);
+		assertProblemDetail(result, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -148,22 +114,10 @@ class CategoryControllerTests {
 			.exchange();
 
 		// then
+		assertProblemDetail(result, ErrorCode.COMMON_001);
+
 		assertThat(result)
-			.hasStatus(HttpStatus.BAD_REQUEST)
-			.hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.status",
-				status -> assertThat(status).isEqualTo(HttpStatus.BAD_REQUEST.value())
-			)
-			.hasPathSatisfying("$.code",
-				code -> assertThat(code).isEqualTo("COMMON-001")
-			)
-			.hasPathSatisfying("$.title",
-				title -> assertThat(title).isEqualTo("입력값이 올바르지 않습니다.")
-			)
-			.hasPathSatisfying("$.detail",
-				detail -> assertThat(detail).isEqualTo("요청 값을 확인해 주세요.")
-			)
 			.hasPathSatisfying("$.errors[0].field",
 				field -> assertThat(field).isEqualTo("name")
 			);
@@ -302,22 +256,10 @@ class CategoryControllerTests {
 			.exchange();
 
 		// then
+		assertProblemDetail(result, ErrorCode.COMMON_001);
+
 		assertThat(result)
-			.hasStatus(HttpStatus.BAD_REQUEST)
-			.hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.status",
-				status -> assertThat(status).isEqualTo(HttpStatus.BAD_REQUEST.value())
-			)
-			.hasPathSatisfying("$.code",
-				code -> assertThat(code).isEqualTo("COMMON-001")
-			)
-			.hasPathSatisfying("$.title",
-				title -> assertThat(title).isEqualTo("입력값이 올바르지 않습니다.")
-			)
-			.hasPathSatisfying("$.detail",
-				detail -> assertThat(detail).isEqualTo("요청 값을 확인해 주세요.")
-			)
 			.hasPathSatisfying("$.errors[0].field",
 				field -> assertThat(field).isEqualTo("size")
 			);

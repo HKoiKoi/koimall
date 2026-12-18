@@ -8,18 +8,14 @@ import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
-import dev.hkoikoi.koimall.TestcontainersConfiguration;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
+import dev.hkoikoi.koimall.support.IntegrationTestSupport;
 import jakarta.persistence.EntityManager;
 
-@Import(TestcontainersConfiguration.class)
 @Transactional
-@SpringBootTest
-class CategoryRepositoryTests {
+class CategoryRepositoryTests extends IntegrationTestSupport {
 
 	@Autowired
 	private CategoryRepository categoryRepository;
