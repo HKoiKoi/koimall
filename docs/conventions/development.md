@@ -138,6 +138,7 @@ dev.hkoikoi.koimall
 - 한 테스트는 한 가지 동작만 검증한다.
 - 동시성 테스트로 문제를 먼저 재현하고 해결한 뒤 같은 테스트로 통과를 확인한다. 1단계의 재현 결과는 2단계 개선 전 기준선이 된다.
 - `TestcontainersConfiguration`은 `public`이다. 다른 패키지의 통합 테스트도 `@Import`해서 같은 컨테이너 설정을 쓴다.
+- 통합 테스트는 `IntegrationTestSupport`를 상속한다. 롤백이 필요한 클래스에만 `@Transactional`을 붙인다.
 
 ```java
 @Test
