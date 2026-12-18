@@ -23,10 +23,10 @@
 
 ### 카테고리 리소스
 
-| 필드   | 타입   | 설명               |
-| ------ | ------ | ------------------ |
-| `id`   | number | 카테고리 ID다.     |
-| `name` | string | 카테고리 이름이다. |
+| 필드         | 타입   | 설명               |
+| ------------ | ------ | ------------------ |
+| `categoryId` | number | 카테고리 ID다.     |
+| `name`       | string | 카테고리 이름이다. |
 
 ### 이름 규칙
 
@@ -36,6 +36,7 @@
 | 50자 이하다.                  | `COMMON-001`  |
 | 다른 카테고리와 겹칠 수 없다. | `PRODUCT-003` |
 
+- 앞뒤 공백은 제거하고 저장한다.
 - 중복은 DB의 정렬 규칙(`utf8mb4_0900_ai_ci`)을 따라 대소문자를 구분하지 않고 판단한다(`CT-01`).
 
 ### 1.1 카테고리 등록
@@ -48,17 +49,13 @@
 }
 ```
 
-성공하면 `201 Created`이고 `Location` 헤더에 새 리소스의 경로를 담는다.
-
-```http
-HTTP/1.1 201 Created
-Location: /api/v1/categories/1
-```
+성공하면 `201 Created`다.<br>
+카테고리는 단건 조회가 없어 `Location` 헤더를 담지 않는다.
 
 ```json
 {
   "data": {
-    "id": 1,
+    "categoryId": 1,
     "name": "의류"
   }
 }
@@ -88,7 +85,7 @@ Location: /api/v1/categories/1
 ```json
 {
   "data": {
-    "id": 1,
+    "categoryId": 1,
     "name": "패션 의류"
   }
 }
@@ -120,8 +117,8 @@ Location: /api/v1/categories/1
 {
   "data": {
     "content": [
-      { "id": 1, "name": "의류" },
-      { "id": 2, "name": "잡화" }
+      { "categoryId": 1, "name": "의류" },
+      { "categoryId": 2, "name": "잡화" }
     ],
     "page": 0,
     "size": 20,
