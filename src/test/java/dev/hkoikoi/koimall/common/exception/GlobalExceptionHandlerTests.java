@@ -14,9 +14,11 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
 @Import(GlobalExceptionHandlerTests.TestController.class)
@@ -68,6 +70,56 @@ class GlobalExceptionHandlerTests {
 			)
 			.hasPathSatisfying("$.errors[0].message",
 				message -> assertThat(message).isEqualTo("name은 필수입니다.")
+			);
+	}
+
+	@Test
+	@DisplayName("요청 파라미터의 타입이 맞지 않으면 COMMON-001로 응답한다.")
+	void returnProblemDetailWhenRequestParameterTypeIsMismatched() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri("/test/parameter?size=abc")
+			.exchange();
+
+		// then
+		assertProblemDetail(result, HttpStatus.BAD_REQUEST, "COMMON-001", "입력값이 올바르지 않습니다.", "요청 값을 확인해 주세요.");
+
+		assertThat(result)
+			.bodyJson()
+			.hasPathSatisfying("$.errors",
+				errors -> assertThat(errors).asArray().hasSize(1)
+			)
+			.hasPathSatisfying("$.errors[0].field",
+				field -> assertThat(field).isEqualTo("size")
+			)
+			.hasPathSatisfying("$.errors[0].message",
+				message -> assertThat(message).isEqualTo("형식이 올바르지 않습니다.")
+			);
+	}
+
+	@Test
+	@DisplayName("요청 파라미터가 검증에 실패하면 COMMON-001로 응답한다.")
+	void returnProblemDetailWhenRequestParameterIsInvalid() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri("/test/parameter?size=0")
+			.exchange();
+
+		// then
+		assertProblemDetail(result, HttpStatus.BAD_REQUEST, "COMMON-001", "입력값이 올바르지 않습니다.", "요청 값을 확인해 주세요.");
+
+		assertThat(result)
+			.bodyJson()
+			.hasPathSatisfying("$.errors",
+				errors -> assertThat(errors).asArray().hasSize(1)
+			)
+			.hasPathSatisfying("$.errors[0].field",
+				field -> assertThat(field).isEqualTo("size")
+			)
+			.hasPathSatisfying("$.errors[0].message",
+				message -> assertThat(message).isEqualTo("size는 1 이상이어야 합니다.")
 			);
 	}
 
@@ -154,6 +206,14 @@ class GlobalExceptionHandlerTests {
 		@GetMapping("/test/unexpected")
 		void unexpected() {
 			throw new IllegalStateException("secret-internal-message");
+		}
+
+		@GetMapping("/test/parameter")
+		void parameter(
+			@RequestParam
+			@Min(value = 1, message = "size는 1 이상이어야 합니다.")
+			int size
+		) {
 		}
 	}
 
