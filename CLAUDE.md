@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 KoiMall은 Spring Boot 4.2, Java 25, MySQL 8.4 기반 이커머스 백엔드다. 모놀리식(1단계)에서 시작해 트래픽 대응, AI 검색, MSA, Kubernetes로 단계별 확장하는 학습·포트폴리오 프로젝트이며, 단계 계획은 [README](README.md)에 있다.
 
-**구현은 막 시작됐다.** 지금 있는 것은 Flyway `V1__init.sql`(스키마)과 `common` 기반(`BaseEntity`, `JpaConfig`, 공통 응답, 전역 예외 처리)뿐이고, `domain/*` 패키지와 Entity, Controller는 아직 없다. 1단계 설계는 `docs/`에 확정돼 있고 **구현의 기준은 그 문서들이다.** 코드를 쓰기 전에 해당 문서를 먼저 읽는다. 문서와 코드가 어긋나면 코드를 임의로 바꾸지 말고 문서를 먼저 고치거나 사용자에게 확인한다.
+**1단계 구현 중이다.** 지금 있는 것은 Flyway `V1__init.sql`(스키마), `common` 기반(`BaseEntity`, `JpaConfig`, 공통 응답, 전역 예외 처리), `domain/product`의 카테고리 등록·수정·목록 조회다. 상품 기능과 `member`, `stock`, `order` 도메인, 인증은 아직 없다. 1단계 설계는 `docs/`에 확정돼 있고 **구현의 기준은 그 문서들이다.** 코드를 쓰기 전에 해당 문서를 먼저 읽는다. 문서와 코드가 어긋나면 코드를 임의로 바꾸지 말고 문서를 먼저 고치거나 사용자에게 확인한다.
 
 ## 명령어
 
@@ -35,7 +35,7 @@ KoiMall은 Spring Boot 4.2, Java 25, MySQL 8.4 기반 이커머스 백엔드다.
 - **인증**: JWT Access Token 단독, HS256이다. 토큰 발급·검증과 보안 설정은 `common/security`에 둔다. ([ADR-0005](docs/adr/0005-authentication.md))
 - **API**: 성공 응답은 `data`로 감싸고 에러는 RFC 9457 Problem Details에 `code`를 더한다. 에러 코드의 기준은 [`docs/api/error-codes.md`](docs/api/error-codes.md)다. 규칙 ID(`OD-07` 등)는 테스트 `@DisplayName`에 붙인다. ([API 규약](docs/api/conventions.md))
 
-JPA·시간대 설정(`ddl-auto: validate` 등 5개)은 `application.yml`에 반영돼 있다. Entity가 아직 없어서 `validate`는 첫 Entity를 만들 때 처음 실제로 검증된다. `domain/*` 패키지는 구현하면서 문서대로 만든다.
+JPA·시간대 설정(`ddl-auto: validate` 등 5개)은 `application.yml`에 반영돼 있다. 남은 `domain/*` 패키지는 구현하면서 문서대로 만든다.
 
 ## 작업 방식
 

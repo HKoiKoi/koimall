@@ -21,7 +21,7 @@
 | 4    | MSA 전환           | 도메인 분리, 이벤트 기반 협력(Outbox, Saga), 분산 추적                 | 예정               |
 | 5    | Kubernetes 배포    | Helm, HPA, CI/CD, 부하 테스트로 스케일아웃 효과 검증                   | 예정               |
 
-현재는 1단계의 설계 문서를 마치고 DB 스키마(Flyway `V1`)와 JPA 공통 기반(`BaseEntity`, 설정), API 공통 응답과 에러 처리까지 구현한 상태입니다. 2단계부터는 측정 결과를 이 표에 연결합니다.
+현재는 1단계의 설계 문서를 마치고 DB 스키마(Flyway `V1`)와 JPA 공통 기반(`BaseEntity`, 설정), API 공통 응답과 에러 처리, 카테고리 API(등록, 이름 수정, 목록 조회)까지 구현한 상태입니다. 2단계부터는 측정 결과를 이 표에 연결합니다.
 
 ## 설계 하이라이트
 
@@ -88,7 +88,7 @@ dev.hkoikoi.koimall
 
 ## 로컬 실행
 
-> 1단계를 구현하는 중이라 아직 호출할 API는 없습니다. 지금은 애플리케이션이 기동하고 DB 스키마가 적용되는 것까지 확인할 수 있습니다.
+> 1단계를 구현하는 중이라 지금은 [카테고리 API](docs/api/phase1-api.md)만 호출할 수 있습니다. 아직 인증이 없어 누구나 등록과 수정을 할 수 있으므로 외부에 배포하지 않습니다.
 
 필요한 것은 JDK 25와 Docker입니다.
 
@@ -102,6 +102,12 @@ dev.hkoikoi.koimall
 
    ```bash
    ./gradlew bootRun
+   ```
+
+   기동한 뒤에는 카테고리 목록을 조회해 확인할 수 있습니다.
+
+   ```bash
+   curl http://localhost:8080/api/v1/categories
    ```
 
 3. 테스트는 Docker가 켜진 상태에서 실행합니다. Testcontainers가 실제 MySQL 컨테이너를 띄웁니다.
