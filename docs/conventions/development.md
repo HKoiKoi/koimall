@@ -130,7 +130,7 @@ dev.hkoikoi.koimall
 ### 작성 규칙
 
 - **이름**: 테스트 클래스는 영문 `{대상}Tests`, 메서드는 영문 camelCase로 `{동사}{대상}When{조건}` 형식이다. 예: `rejectWholeOrderWhenStockIsInsufficient`, `rejectProductWhenPriceIsZero`. 동사는 `reject`(거부), `accept`(허용), `create`(생성), `return`(반환)처럼 결과를 나타낸다. 조건이 항상 같은 묶음(예: 마이그레이션 적용 직후의 스키마 검증)은 `...WhenMigrationIsApplied`처럼 통일해도 된다.
-- **`@DisplayName`**: 한글로 `[규칙 ID] 조건이면 결과다` 형식으로 쓴다. 예: `[OD-07] 재고가 부족하면 주문 전체가 실패한다`. 규칙 ID가 없는 설계 결정은 `[ADR-0003]`처럼 ADR 번호를 붙이고, 둘 다 없으면 생략한다.
+- **`@DisplayName`**: 한글로 `[규칙 ID] 조건이면 결과다.` 형식으로 쓴다. 예: `[OD-07] 재고가 부족하면 주문 전체가 실패한다.`. 규칙 ID가 없는 설계 결정은 `[ADR-0003]`처럼 ADR 번호를 붙이고, 둘 다 없으면 생략한다.
 - **본문 구조**: `// given`, `// when`, `// then` 주석으로 세 구간을 나눈다. `given`에는 준비 데이터를(구조 검증이면 기대하는 값을), `when`에는 검증할 동작을 한 번만, `then`에는 단언을 둔다.
 - **예외 검증**: `assertThatThrownBy`로 실행과 단언을 한 문장에 묶지 않고, `when`에서 `catchThrowable`로 예외를 받아 `then`에서 `assertThat(thrown)`으로 검사한다. 예외가 나지 않아야 하는 경우는 `assertThat(thrown).isNull()`이다.
 - **DB 제약 위반**: 예외 메시지에 제약 이름(`ck_products_price` 등)이 들어 있는지도 확인한다. 이름 규칙이 함께 검증된다.
@@ -141,7 +141,7 @@ dev.hkoikoi.koimall
 
 ```java
 @Test
-@DisplayName("[OD-07] 재고가 부족하면 주문 전체가 실패한다")
+@DisplayName("[OD-07] 재고가 부족하면 주문 전체가 실패한다.")
 void rejectWholeOrderWhenStockIsInsufficient() {
     // given
     // 재고가 1개인 상품과 3개를 담은 주문 요청을 준비한다.

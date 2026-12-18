@@ -21,16 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-	private static @NonNull ProblemDetail toProblemDetail(ErrorCode errorCode, String detail) {
-
-		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), detail);
-
-		problemDetail.setTitle(errorCode.getTitle());
-		problemDetail.setProperty("code", errorCode.getCode());
-
-		return problemDetail;
-	}
-
 	@ExceptionHandler(BusinessException.class)
 	public ProblemDetail handleBusiness(BusinessException ex) {
 
@@ -95,5 +85,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		log.error("[UnexpectedException] ", ex);
 
 		return toProblemDetail(errorCode, "잠시 후 다시 시도해 주세요.");
+	}
+
+	private ProblemDetail toProblemDetail(ErrorCode errorCode, String detail) {
+
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), detail);
+
+		problemDetail.setTitle(errorCode.getTitle());
+		problemDetail.setProperty("code", errorCode.getCode());
+
+		return problemDetail;
 	}
 }
