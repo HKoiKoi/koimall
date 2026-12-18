@@ -32,7 +32,7 @@ squash 머지와 rebase 머지는 쓰지 않는다.<br>
 - PR 단위로만 보려면 `git log --first-parent main`, 브랜치 작업까지 보려면 `git log`를 쓴다.
 - 이력이 그대로 남으므로 브랜치의 커밋도 의미 있는 단위로 쌓는다. 임시 저장용 커밋(`wip`, `fix typo` 반복)은 푸시 전에 정리한다.
 - 저장소 설정은 **Allow merge commits**만 켜고 squash, rebase 머지는 끈다. 머지 커밋 메시지의 기본값은 PR 제목과 본문으로 두어 PR 설명이 `main`에 함께 남게 한다.
-- `main`은 직접 푸시를 막고 PR을 거치도록 보호한다. 테스트 CI가 생기면 통과를 머지 조건에 넣는다.
+- `main`은 직접 푸시를 막고 PR을 거치도록 보호한다. CI(`.github/workflows/ci.yml`)의 `build` 검사가 통과해야 머지한다.
 
 ### 커밋 메시지
 
