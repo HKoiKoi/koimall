@@ -64,6 +64,7 @@ dev.hkoikoi.koimall
 | 데이터베이스 | MySQL 8.4, Flyway                                                      |
 | 테스트       | JUnit, Testcontainers(실제 MySQL), ArchUnit(예정)                      |
 | 빌드, 실행   | Gradle, Docker Compose                                                 |
+| CI           | GitHub Actions                                                         |
 | 계획         | Redis, k6, Prometheus·Grafana, Spring AI, Kafka, Kubernetes            |
 
 ## 문서
@@ -108,5 +109,6 @@ dev.hkoikoi.koimall
 ## 작업 방식
 
 [GitHub Flow](docs/conventions/development.md)를 따릅니다.<br>
-이슈를 만들고 브랜치에서 작업한 뒤 PR로 `main`에 합칩니다.<br>머지는 **merge commit**으로 해서 브랜치에서 쌓은 커밋 이력이 그대로 남도록 합니다.<br>
+이슈를 만들고 브랜치에서 작업한 뒤 PR로 `main`에 합칩니다.<br>
+PR에서는 GitHub Actions가 빌드와 테스트를 실행하며, 통과해야 머지합니다.<br>머지는 **merge commit**으로 해서 브랜치에서 쌓은 커밋 이력이 그대로 남도록 합니다.<br>
 커밋 메시지는 `type(scope): 한글 설명` 형식입니다.
