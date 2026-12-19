@@ -143,6 +143,77 @@ class ProductControllerTests extends IntegrationTestSupport {
 	}
 
 	@Test
+	@DisplayName("[PD-08] 상품 설명이 5000자를 넘으면 등록에 실패한다.")
+	void rejectProductWhenDescriptionIsTooLong() {
+
+		// given
+		Category category = createCategory("가구");
+		String request = """
+			{
+				"categoryId": %d,
+				"name": "그랜드 피아노",
+				"description": "%s",
+				"price": 3500000,
+				"initialStock": 100
+			}
+			""".formatted(category.getId(), "a".repeat(5001));
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.post().uri(URL)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(request)
+			.exchange();
+
+		// then
+		assertProblemDetail(result, ErrorCode.COMMON_001);
+
+		assertThat(result)
+			.bodyJson()
+			.hasPathSatisfying("$.errors[0].field",
+				field -> assertThat(field).isEqualTo("description")
+			)
+			.hasPathSatisfying("$.errors[0].message",
+				message -> assertThat(message).isEqualTo("상품 설명은 최대 5000자까지 가능합니다.")
+			);
+	}
+
+	@Test
+	@DisplayName("[PD-08] 상품 설명이 5000자를 넘으면 수정에 실패한다.")
+	void rejectProductUpdateWhenDescriptionIsTooLong() {
+
+		// given
+		Category category = createCategory("가구");
+		Product product = productRepository.save(
+			Product.create(category, "그랜드 피아노", "그랜드 피아노 설명", 3500000L)
+		);
+		String updateRequest = """
+			{
+				"description": "%s"
+			}
+			""".formatted("a".repeat(5001));
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.patch().uri(URL + "/" + product.getId())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(updateRequest)
+			.exchange();
+
+		// then
+		assertProblemDetail(result, ErrorCode.COMMON_001);
+
+		assertThat(result)
+			.bodyJson()
+			.hasPathSatisfying("$.errors[0].field",
+				field -> assertThat(field).isEqualTo("description")
+			)
+			.hasPathSatisfying("$.errors[0].message",
+				message -> assertThat(message).isEqualTo("상품 설명은 최대 5000자까지 가능합니다.")
+			);
+	}
+
+	@Test
 	@DisplayName("[PD-02] 가격이 0이면 등록에 실패한다.")
 	void rejectProductWhenPriceIsZero() {
 
