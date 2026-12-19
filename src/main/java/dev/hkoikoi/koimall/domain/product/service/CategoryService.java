@@ -37,13 +37,11 @@ public class CategoryService {
 	@Transactional
 	public CategoryResponse createCategory(CategoryCreateRequest request) {
 
-		String name = request.name().trim();
-
-		if (categoryRepository.existsByName(name)) {
+		if (categoryRepository.existsByName(request.name())) {
 			throw new BusinessException(ErrorCode.PRODUCT_003);
 		}
 
-		Category category = Category.create(name);
+		Category category = Category.create(request.name());
 
 		try {
 			Category savedCategory = categoryRepository.saveAndFlush(category);
@@ -60,13 +58,11 @@ public class CategoryService {
 		Category category = categoryRepository.findById(categoryId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
 
-		String name = request.name().trim();
-
-		if (categoryRepository.existsByNameAndIdNot(name, categoryId)) {
+		if (categoryRepository.existsByNameAndIdNot(request.name(), categoryId)) {
 			throw new BusinessException(ErrorCode.PRODUCT_003);
 		}
 
-		category.changeName(name);
+		category.changeName(request.name());
 
 		try {
 			categoryRepository.flush();
