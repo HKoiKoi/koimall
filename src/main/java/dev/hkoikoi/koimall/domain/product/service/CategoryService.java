@@ -55,8 +55,7 @@ public class CategoryService {
 	@Transactional
 	public CategoryResponse updateCategory(Long categoryId, UpdateCategoryRequest request) {
 
-		Category category = categoryRepository.findById(categoryId)
-			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+		Category category = findCategory(categoryId);
 
 		if (categoryRepository.existsByNameAndIdNot(request.name(), categoryId)) {
 			throw new BusinessException(ErrorCode.PRODUCT_003);
@@ -71,5 +70,10 @@ public class CategoryService {
 		}
 
 		return CategoryResponse.from(category);
+	}
+
+	private Category findCategory(Long categoryId) {
+		return categoryRepository.findById(categoryId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
 	}
 }

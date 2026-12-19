@@ -27,8 +27,7 @@ public class ProductService {
 
 	public ProductResponse getProduct(Long productId) {
 
-		Product product = productRepository.findWithCategoryById(productId)
-			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+		Product product = findProduct(productId);
 
 		return ProductResponse.from(product);
 	}
@@ -36,8 +35,7 @@ public class ProductService {
 	@Transactional
 	public ProductResponse createProduct(CreateProductRequest request) {
 
-		Category category = categoryRepository.findById(request.categoryId())
-			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+		Category category = findCategory(request.categoryId());
 
 		Product product = Product.create(category, request.name(), request.description(), request.price());
 
@@ -51,14 +49,12 @@ public class ProductService {
 	@Transactional
 	public ProductResponse updateProduct(Long productId, UpdateProductRequest request) {
 
-		Product product = productRepository.findWithCategoryById(productId)
-			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+		Product product = findProduct(productId);
 
 		Category category = null;
 
 		if (request.categoryId() != null) {
-			category = categoryRepository.findById(request.categoryId())
-				.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+			category = findCategory(request.categoryId());
 		}
 
 		product.update(category, request.name(), request.description(), request.price());
@@ -71,12 +67,21 @@ public class ProductService {
 	@Transactional
 	public ProductResponse stopProduct(Long productId) {
 
-		Product product = productRepository.findWithCategoryById(productId)
-			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+		Product product = findProduct(productId);
 
 		product.stop();
 		productRepository.flush();
 
 		return ProductResponse.from(product);
+	}
+
+	private Product findProduct(Long productId) {
+		return productRepository.findWithCategoryById(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+	}
+
+	private Category findCategory(Long categoryId) {
+		return categoryRepository.findById(categoryId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
 	}
 }
