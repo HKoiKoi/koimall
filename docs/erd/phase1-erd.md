@@ -1,7 +1,7 @@
 # 1단계 ERD
 
 - 상태: 확정
-- 날짜: 2026-12-17
+- 날짜: 2026-12-19
 - 대상 단계: 1단계 모놀리식 + JPA
 - 관련 문서: [도메인 규칙](../domain/rules.md), [용어집](../requirements/glossary.md), [ADR-0002](../adr/0002-jpa-association-rules.md), [ADR-0003](../adr/0003-identifier-and-data-types.md), [ADR-0006](../adr/0006-pk-column-naming.md)
 
@@ -114,14 +114,14 @@ erDiagram
 
 ### `products`
 
-| 컬럼          | 타입           | NULL | 제약                                                 | 설명                                | 규칙         |
-| ------------- | -------------- | ---- | ---------------------------------------------------- | ----------------------------------- | ------------ |
-| `product_id`  | `BIGINT`       | X    | PK                                                   | 식별자다.                           |              |
-| `category_id` | `BIGINT`       | X    | `fk_products_category_id` → `categories.category_id` | 상품은 카테고리 하나에 속한다.      | PD-01        |
-| `name`        | `VARCHAR(100)` | X    |                                                      | 상품명이다. 필수이며 100자 이하다.  | PD-02        |
-| `description` | `TEXT`         | O    |                                                      | 상품 설명이다.                      |              |
-| `price`       | `BIGINT`       | X    | `ck_products_price`: `price >= 1`                    | 현재 판매 가격이다. 원 단위 정수다. | PD-02        |
-| `status`      | `VARCHAR(20)`  | X    |                                                      | `ON_SALE` 또는 `STOPPED`이다.       | PD-03, PD-04 |
+| 컬럼          | 타입           | NULL | 제약                                                 | 설명                                                       | 규칙         |
+| ------------- | -------------- | ---- | ---------------------------------------------------- | ---------------------------------------------------------- | ------------ |
+| `product_id`  | `BIGINT`       | X    | PK                                                   | 식별자다.                                                  |              |
+| `category_id` | `BIGINT`       | X    | `fk_products_category_id` → `categories.category_id` | 상품은 카테고리 하나에 속한다.                             | PD-01        |
+| `name`        | `VARCHAR(100)` | X    |                                                      | 상품명이다. 필수이며 100자 이하다.                         | PD-02        |
+| `description` | `TEXT`         | O    |                                                      | 상품 설명이다. 5,000자 이하이며 애플리케이션에서 검증한다. | PD-08        |
+| `price`       | `BIGINT`       | X    | `ck_products_price`: `price >= 1`                    | 현재 판매 가격이다. 원 단위 정수다.                        | PD-02        |
+| `status`      | `VARCHAR(20)`  | X    |                                                      | `ON_SALE` 또는 `STOPPED`이다.                              | PD-03, PD-04 |
 
 ### `stocks`
 
