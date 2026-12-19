@@ -60,22 +60,18 @@ class ProductControllerTests extends IntegrationTestSupport {
 			.hasStatus(HttpStatus.CREATED)
 			.bodyJson()
 			.hasPath("$.data.productId")
-			.hasPath("$.data.categoryId")
-			.hasPathSatisfying("$.data.categoryName",
-				categoryName -> assertThat(categoryName).isEqualTo(category.getName())
-			)
-			.hasPathSatisfying("$.data.name",
-				name -> assertThat(name).isEqualTo("그랜드 피아노")
-			)
-			.hasPathSatisfying("$.data.description",
-				description -> assertThat(description).isEqualTo("고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.")
-			)
-			.hasPathSatisfying("$.data.price",
-				price -> assertThat(price).isEqualTo(3500000)
-			)
-			.hasPathSatisfying("$.data.status",
-				status -> assertThat(status).isEqualTo(ProductStatus.ON_SALE.name())
-			);
+			.isLenientlyEqualTo("""
+				{
+					"data": {
+						"categoryId": %d,
+						"categoryName": "%s",
+						"name": "그랜드 피아노",
+						"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
+						"price": 3500000,
+						"status": "ON_SALE"
+					}
+				}
+				""".formatted(category.getId(), category.getName()));
 	}
 
 	@Test
@@ -327,23 +323,26 @@ class ProductControllerTests extends IntegrationTestSupport {
 		assertThat(result)
 			.hasStatus(HttpStatus.OK)
 			.bodyJson()
-			.hasPath("$.data.productId")
-			.hasPath("$.data.categoryId")
-			.hasPathSatisfying("$.data.categoryName",
-				categoryName -> assertThat(categoryName).isEqualTo(category.getName())
-			)
-			.hasPathSatisfying("$.data.name",
-				name -> assertThat(name).isEqualTo(ProductFixture.NAME)
-			)
-			.hasPathSatisfying("$.data.description",
-				description -> assertThat(description).isEqualTo(ProductFixture.DESCRIPTION)
-			)
-			.hasPathSatisfying("$.data.price",
-				price -> assertThat(price).isEqualTo(ProductFixture.PRICE.intValue())
-			)
-			.hasPathSatisfying("$.data.status",
-				status -> assertThat(status).isEqualTo(ProductStatus.ON_SALE.name())
-			);
+			.isLenientlyEqualTo("""
+				{
+					"data": {
+						"productId": %d,
+						"categoryId": %d,
+						"categoryName": "%s",
+						"name": "%s",
+						"description": "%s",
+						"price": %d,
+						"status": "ON_SALE"
+					}
+				}
+				""".formatted(
+					product.getId(),
+					category.getId(),
+					category.getName(),
+					ProductFixture.NAME,
+					ProductFixture.DESCRIPTION,
+					ProductFixture.PRICE
+				));
 	}
 
 	@Test
