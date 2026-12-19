@@ -57,4 +57,24 @@ public class Product extends BaseEntity {
 
 		return product;
 	}
+
+	//== 비즈니스 로직 ==//
+	public void update(Category category, String name, String description, Long price) {
+
+		if (category != null) {
+			this.category = category;
+		}
+
+		if (name != null) {
+			this.name = name;
+		}
+
+		if (description != null) {
+			this.description = description.isEmpty() ? null : description;
+		}
+
+		if (price != null) {
+			this.price = price;
+		}
+	}
 }

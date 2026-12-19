@@ -7,6 +7,7 @@ import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.product.dto.ProductCreateRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
+import dev.hkoikoi.koimall.domain.product.dto.ProductUpdateRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
@@ -45,5 +46,25 @@ public class ProductService {
 		stockService.createStock(savedProduct.getId(), request.initialStock());
 
 		return ProductResponse.from(savedProduct);
+	}
+
+	@Transactional
+	public ProductResponse updateProduct(Long productId, ProductUpdateRequest request) {
+
+		Product product = productRepository.findWithCategoryById(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+
+		Category category = null;
+
+		if (request.categoryId() != null) {
+			category = categoryRepository.findById(request.categoryId())
+				.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+		}
+		
+		product.update(category, request.name(), request.description(), request.price());
+
+		productRepository.flush();
+
+		return ProductResponse.from(product);
 	}
 }
