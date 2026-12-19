@@ -24,6 +24,14 @@ public class ProductService {
 	private final ProductRepository productRepository;
 	private final CategoryRepository categoryRepository;
 
+	public ProductResponse getProduct(Long productId) {
+
+		Product product = productRepository.findWithCategoryById(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+
+		return ProductResponse.from(product);
+	}
+
 	@Transactional
 	public ProductResponse createProduct(ProductCreateRequest request) {
 
