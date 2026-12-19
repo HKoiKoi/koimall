@@ -15,6 +15,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.product.dto.ProductCreateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.ProductUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.domain.product.repository.ProductRepository;
 import dev.hkoikoi.koimall.domain.stock.service.StockService;
@@ -72,6 +74,47 @@ class ProductServiceTests {
 		assertThat(throwable)
 			.isInstanceOfSatisfying(BusinessException.class,
 				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_001)
+			);
+	}
+
+	@Test
+	@DisplayName("없는 상품을 수정하면 실패한다.")
+	void rejectUpdateWhenProductDoesNotExist() {
+
+		// given
+		given(productRepository.findWithCategoryById(PRODUCT_ID)).willReturn(Optional.empty());
+
+		// when
+		Throwable throwable = catchThrowable(() -> productService.updateProduct(PRODUCT_ID,
+			new ProductUpdateRequest(CATEGORY_ID, "상품명", "상품설명", 40000L))
+		);
+
+		// then
+		assertThat(throwable)
+			.isInstanceOfSatisfying(BusinessException.class,
+				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_001)
+			);
+	}
+
+	@Test
+	@DisplayName("[PD-01] 없는 카테고리로 수정하면 실패한다.")
+	void rejectUpdateWhenCategoryDoesNotExist() {
+
+		// given
+		given(productRepository.findWithCategoryById(PRODUCT_ID)).willReturn(
+			Optional.of(Product.create(null, "상품명", "상품설명", 40000L))
+		);
+		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.empty());
+
+		// when
+		Throwable throwable = catchThrowable(() -> productService.updateProduct(PRODUCT_ID,
+			new ProductUpdateRequest(CATEGORY_ID, "상품명", "상품설명", 40000L))
+		);
+
+		// then
+		assertThat(throwable)
+			.isInstanceOfSatisfying(BusinessException.class,
+				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_002)
 			);
 	}
 }
