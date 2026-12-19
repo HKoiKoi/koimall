@@ -79,6 +79,20 @@ class CategoryServiceTests {
 	}
 
 	@Test
+	@DisplayName("수정하는 이름의 앞뒤 공백은 제거하고 저장한다.")
+	void updateTrimmedCategoryWhenNameHasSurroundingSpaces() {
+
+		// given
+		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.of(Category.create("의류")));
+
+		// when
+		CategoryResponse category = categoryService.updateCategory(CATEGORY_ID, new CategoryUpdateRequest("  잡화  "));
+
+		// then
+		assertThat(category.name()).isEqualTo("잡화");
+	}
+
+	@Test
 	@DisplayName("없는 카테고리를 수정하면 실패한다.")
 	void rejectUpdateWhenCategoryDoesNotExist() {
 
