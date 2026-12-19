@@ -1,5 +1,6 @@
 package dev.hkoikoi.koimall.domain.product.service;
 
+import static dev.hkoikoi.koimall.support.BusinessExceptionAssertions.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.AdditionalAnswers.*;
 import static org.mockito.BDDMockito.*;
@@ -14,11 +15,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryCreateRequest;
 import dev.hkoikoi.koimall.domain.product.dto.CategoryResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateCategoryRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateCategoryRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 
@@ -41,7 +41,7 @@ class CategoryServiceTests {
 		given(categoryRepository.saveAndFlush(any(Category.class))).willAnswer(returnsFirstArg());
 
 		// when
-		CategoryResponse category = categoryService.createCategory(new CategoryCreateRequest("  카테고리  "));
+		CategoryResponse category = categoryService.createCategory(new CreateCategoryRequest("  카테고리  "));
 
 		// then
 		assertThat(category.name()).isEqualTo("카테고리");
@@ -56,10 +56,10 @@ class CategoryServiceTests {
 		given(categoryRepository.existsByName(name)).willReturn(true);
 
 		// when
-		Throwable throwable = catchCreateCategory(name);
+		Throwable thrown = catchCreateCategory(name);
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -72,10 +72,10 @@ class CategoryServiceTests {
 		);
 
 		// when
-		Throwable throwable = catchCreateCategory("카테고리");
+		Throwable thrown = catchCreateCategory("카테고리");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -86,7 +86,7 @@ class CategoryServiceTests {
 		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.of(Category.create("의류")));
 
 		// when
-		CategoryResponse category = categoryService.updateCategory(CATEGORY_ID, new CategoryUpdateRequest("  잡화  "));
+		CategoryResponse category = categoryService.updateCategory(CATEGORY_ID, new UpdateCategoryRequest("  잡화  "));
 
 		// then
 		assertThat(category.name()).isEqualTo("잡화");
@@ -100,10 +100,10 @@ class CategoryServiceTests {
 		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.empty());
 
 		// when
-		Throwable throwable = catchUpdateCategory("카테고리");
+		Throwable thrown = catchUpdateCategory("카테고리");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_002);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_002);
 	}
 
 	@Test
@@ -115,10 +115,10 @@ class CategoryServiceTests {
 		given(categoryRepository.existsByNameAndIdNot("잡화", CATEGORY_ID)).willReturn(true);
 
 		// when
-		Throwable throwable = catchUpdateCategory("잡화");
+		Throwable thrown = catchUpdateCategory("잡화");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -131,24 +131,17 @@ class CategoryServiceTests {
 			.given(categoryRepository).flush();
 
 		// when
-		Throwable throwable = catchUpdateCategory("잡화");
+		Throwable thrown = catchUpdateCategory("잡화");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
-	}
-
-	private void assertBusinessException(Throwable throwable, ErrorCode errorCode) {
-		assertThat(throwable)
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(errorCode);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	private Throwable catchCreateCategory(String name) {
-		return catchThrowable(() -> categoryService.createCategory(new CategoryCreateRequest(name)));
+		return catchThrowable(() -> categoryService.createCategory(new CreateCategoryRequest(name)));
 	}
 
 	private Throwable catchUpdateCategory(String name) {
-		return catchThrowable(() -> categoryService.updateCategory(CATEGORY_ID, new CategoryUpdateRequest(name)));
+		return catchThrowable(() -> categoryService.updateCategory(CATEGORY_ID, new UpdateCategoryRequest(name)));
 	}
 }

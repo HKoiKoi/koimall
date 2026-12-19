@@ -3,7 +3,7 @@ package dev.hkoikoi.koimall.domain.product.dto;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-public record ProductUpdateRequest(
+public record UpdateProductRequest(
 
 	Long categoryId,
 
@@ -17,7 +17,7 @@ public record ProductUpdateRequest(
 	Long price
 ) {
 
-	public ProductUpdateRequest {
+	public UpdateProductRequest {
 		name = name == null ? null : name.trim();
 		description = description == null ? null : description.trim();
 	}

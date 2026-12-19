@@ -61,24 +61,37 @@ public class Product extends BaseEntity {
 	//== 비즈니스 로직 ==//
 	public void update(Category category, String name, String description, Long price) {
 
+		changeCategory(category);
+		changeName(name);
+		changeDescription(description);
+		changePrice(price);
+	}
+
+	public void stop() {
+		this.status = ProductStatus.STOPPED;
+	}
+
+	private void changeCategory(Category category) {
 		if (category != null) {
 			this.category = category;
 		}
+	}
 
+	private void changeName(String name) {
 		if (name != null) {
 			this.name = name;
 		}
+	}
 
+	private void changeDescription(String description) {
 		if (description != null) {
 			this.description = description.isEmpty() ? null : description;
 		}
+	}
 
+	private void changePrice(Long price) {
 		if (price != null) {
 			this.price = price;
 		}
-	}
-	
-	public void stop() {
-		this.status = ProductStatus.STOPPED;
 	}
 }

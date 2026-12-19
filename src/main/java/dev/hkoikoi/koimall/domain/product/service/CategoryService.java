@@ -10,9 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.common.response.PageResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryCreateRequest;
 import dev.hkoikoi.koimall.domain.product.dto.CategoryResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateCategoryRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateCategoryRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,41 +35,47 @@ public class CategoryService {
 	}
 
 	@Transactional
-	public CategoryResponse createCategory(CategoryCreateRequest request) {
+	public CategoryResponse createCategory(CreateCategoryRequest request) {
 
-		if (categoryRepository.existsByName(request.name())) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
+		rejectDuplicateName(categoryRepository.existsByName(request.name()));
 
 		Category category = Category.create(request.name());
 
-		try {
-			Category savedCategory = categoryRepository.saveAndFlush(category);
+		writeWithUniqueName(() -> categoryRepository.saveAndFlush(category));
 
-			return CategoryResponse.from(savedCategory);
+		return CategoryResponse.from(category);
+	}
+
+	@Transactional
+	public CategoryResponse updateCategory(Long categoryId, UpdateCategoryRequest request) {
+
+		Category category = findCategory(categoryId);
+
+		rejectDuplicateName(categoryRepository.existsByNameAndIdNot(request.name(), categoryId));
+
+		category.changeName(request.name());
+
+		writeWithUniqueName(categoryRepository::flush);
+
+		return CategoryResponse.from(category);
+	}
+
+	private Category findCategory(Long categoryId) {
+		return categoryRepository.findById(categoryId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+	}
+
+	private void writeWithUniqueName(Runnable write) {
+		try {
+			write.run();
 		} catch (DataIntegrityViolationException e) {
 			throw new BusinessException(ErrorCode.PRODUCT_003);
 		}
 	}
 
-	@Transactional
-	public CategoryResponse updateCategory(Long categoryId, CategoryUpdateRequest request) {
-
-		Category category = categoryRepository.findById(categoryId)
-			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
-
-		if (categoryRepository.existsByNameAndIdNot(request.name(), categoryId)) {
+	private void rejectDuplicateName(boolean duplicated) {
+		if (duplicated) {
 			throw new BusinessException(ErrorCode.PRODUCT_003);
 		}
-
-		category.changeName(request.name());
-
-		try {
-			categoryRepository.flush();
-		} catch (DataIntegrityViolationException e) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
-
-		return CategoryResponse.from(category);
 	}
 }

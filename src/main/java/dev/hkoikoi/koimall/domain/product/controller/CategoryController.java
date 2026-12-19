@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import dev.hkoikoi.koimall.common.response.ApiResponse;
 import dev.hkoikoi.koimall.common.response.PageResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryCreateRequest;
 import dev.hkoikoi.koimall.domain.product.dto.CategoryResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateCategoryRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateCategoryRequest;
 import dev.hkoikoi.koimall.domain.product.service.CategoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -45,7 +45,7 @@ public class CategoryController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<CategoryResponse> createCategory(
-		@Valid @RequestBody CategoryCreateRequest request
+		@Valid @RequestBody CreateCategoryRequest request
 	) {
 		return ApiResponse.of(categoryService.createCategory(request));
 	}
@@ -53,7 +53,7 @@ public class CategoryController {
 	@PatchMapping("/{categoryId}")
 	public ApiResponse<CategoryResponse> updateCategory(
 		@PathVariable Long categoryId,
-		@Valid @RequestBody CategoryUpdateRequest request
+		@Valid @RequestBody UpdateCategoryRequest request
 	) {
 		return ApiResponse.of(categoryService.updateCategory(categoryId, request));
 	}

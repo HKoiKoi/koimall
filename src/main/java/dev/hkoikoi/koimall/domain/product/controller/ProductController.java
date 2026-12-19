@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import dev.hkoikoi.koimall.common.response.ApiResponse;
-import dev.hkoikoi.koimall.domain.product.dto.ProductCreateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
-import dev.hkoikoi.koimall.domain.product.dto.ProductUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
 import dev.hkoikoi.koimall.domain.product.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,7 @@ public class ProductController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ApiResponse<ProductResponse> createProduct(@Valid @RequestBody ProductCreateRequest request) {
+	public ApiResponse<ProductResponse> createProduct(@Valid @RequestBody CreateProductRequest request) {
 		return ApiResponse.of(productService.createProduct(request));
 	}
 
@@ -44,7 +44,7 @@ public class ProductController {
 	@PatchMapping("/{productId}")
 	public ApiResponse<ProductResponse> updateProduct(
 		@PathVariable Long productId,
-		@Valid @RequestBody ProductUpdateRequest request
+		@Valid @RequestBody UpdateProductRequest request
 	) {
 		return ApiResponse.of(productService.updateProduct(productId, request));
 	}

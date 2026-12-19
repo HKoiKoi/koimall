@@ -6,11 +6,11 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
 
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ProblemDetailAssertions {
+
+	private ProblemDetailAssertions() {
+	}
 
 	public static void assertProblemDetail(MvcTestResult result, ErrorCode errorCode) {
 		assertThat(result)

@@ -21,6 +21,14 @@ API가 돌려주는 모든 에러 코드의 목록이다.<br>
 - 이 문서가 코드 목록의 기준이다. 코드를 추가하거나 바꿀 때는 이 문서를 먼저 고친 뒤 `common/exception`의 에러 코드 enum을 맞춘다.
 - `title`, `detail` 문구는 사용자에게 그대로 보여 줄 수 있는 존댓말(`~합니다`)이다.
 
+## `detail` 사용 기준
+
+`BusinessException`의 `detail`에 적용한다.
+
+- 기본값은 `title`이다. `new BusinessException(errorCode)`를 쓴다.
+- 요청 값이 원인 파악에 도움이 될 때만 `new BusinessException(errorCode, detail)`로 따로 쓴다. 예: `상품 12의 재고가 부족합니다. 요청 3개, 남은 수량 1개입니다.`
+- 대상의 존재 여부를 숨겨야 하는 경우에는 따로 쓰지 않는다. 다른 회원의 주문(OD-15)과 로그인 실패(MB-05)가 여기에 해당한다.
+
 ## 공통 (`COMMON`)
 
 | 코드         | HTTP | `title`                          | 발생 상황                                            | 근거 규칙    |

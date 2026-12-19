@@ -42,25 +42,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		@NonNull WebRequest request
 	) {
 
-		ErrorCode errorCode = ErrorCode.COMMON_001;
-
 		List<FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
 			.map(error -> FieldErrorDetail.of(error.getField(), error.getDefaultMessage()))
 			.toList();
 
-		log.warn(
-			"[MethodArgumentNotValidException] code: {}, fields: {}",
-			errorCode.getCode(),
-			errors.stream()
-				.map(FieldErrorDetail::field)
-				.toList()
-		);
-
-		ProblemDetail problemDetail = toProblemDetail(errorCode, "요청 값을 확인해 주세요.");
-
-		problemDetail.setProperty("errors", errors);
-
-		return handleExceptionInternal(ex, problemDetail, headers, status, request);
+		return handleValidationFailure(ex, headers, status, request, errors);
 	}
 
 	@Override
@@ -71,19 +57,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		@NonNull WebRequest request
 	) {
 
-		ErrorCode errorCode = ErrorCode.COMMON_001;
-
 		String field = ex instanceof MethodArgumentTypeMismatchException mismatchException
 			? mismatchException.getName()
 			: ex.getPropertyName();
 
-		log.warn("[TypeMismatchException] code: {}, field: {}", errorCode.getCode(), field);
-
-		ProblemDetail problemDetail = toProblemDetail(errorCode, "요청 값을 확인해 주세요.");
-
-		problemDetail.setProperty("errors", List.of(FieldErrorDetail.of(field, "형식이 올바르지 않습니다.")));
-
-		return handleExceptionInternal(ex, problemDetail, headers, status, request);
+		return handleValidationFailure(
+			ex,
+			headers,
+			status,
+			request,
+			List.of(FieldErrorDetail.of(field, "형식이 올바르지 않습니다."))
+		);
 	}
 
 	@Override
@@ -94,8 +78,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		@NonNull WebRequest request
 	) {
 
-		ErrorCode errorCode = ErrorCode.COMMON_001;
-
 		List<FieldErrorDetail> errors = ex.getParameterValidationResults().stream()
 			.flatMap(result -> result.getResolvableErrors().stream()
 				.map(error -> FieldErrorDetail.of(
@@ -104,17 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			)
 			.toList();
 
-		log.warn("[HandlerMethodValidationException] code: {}, fields: {}",
-			errorCode.getCode(),
-			errors.stream()
-				.map(FieldErrorDetail::field).toList()
-		);
-
-		ProblemDetail problemDetail = toProblemDetail(errorCode, "요청 값을 확인해 주세요.");
-
-		problemDetail.setProperty("errors", errors);
-
-		return handleExceptionInternal(ex, problemDetail, headers, status, request);
+		return handleValidationFailure(ex, headers, status, request, errors);
 	}
 
 	@Override
@@ -142,6 +114,32 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		log.error("[UnexpectedException] ", ex);
 
 		return toProblemDetail(errorCode, "잠시 후 다시 시도해 주세요.");
+	}
+
+	private @Nullable ResponseEntity<Object> handleValidationFailure(
+		@NonNull Exception ex,
+		@NonNull HttpHeaders headers,
+		@NonNull HttpStatusCode status,
+		@NonNull WebRequest request,
+		List<FieldErrorDetail> errors
+	) {
+
+		ErrorCode errorCode = ErrorCode.COMMON_001;
+
+		log.warn(
+			"[{}] code: {}, fields: {}",
+			ex.getClass().getSimpleName(),
+			errorCode.getCode(),
+			errors.stream()
+				.map(FieldErrorDetail::field)
+				.toList()
+		);
+
+		ProblemDetail problemDetail = toProblemDetail(errorCode, "요청 값을 확인해 주세요.");
+
+		problemDetail.setProperty("errors", errors);
+
+		return handleExceptionInternal(ex, problemDetail, headers, status, request);
 	}
 
 	private ProblemDetail toProblemDetail(ErrorCode errorCode, String detail) {
