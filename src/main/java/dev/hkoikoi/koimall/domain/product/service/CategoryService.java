@@ -37,19 +37,13 @@ public class CategoryService {
 	@Transactional
 	public CategoryResponse createCategory(CreateCategoryRequest request) {
 
-		if (categoryRepository.existsByName(request.name())) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
+		rejectDuplicateName(categoryRepository.existsByName(request.name()));
 
 		Category category = Category.create(request.name());
 
-		try {
-			Category savedCategory = categoryRepository.saveAndFlush(category);
+		writeWithUniqueName(() -> categoryRepository.saveAndFlush(category));
 
-			return CategoryResponse.from(savedCategory);
-		} catch (DataIntegrityViolationException e) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
+		return CategoryResponse.from(category);
 	}
 
 	@Transactional
@@ -57,17 +51,11 @@ public class CategoryService {
 
 		Category category = findCategory(categoryId);
 
-		if (categoryRepository.existsByNameAndIdNot(request.name(), categoryId)) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
+		rejectDuplicateName(categoryRepository.existsByNameAndIdNot(request.name(), categoryId));
 
 		category.changeName(request.name());
 
-		try {
-			categoryRepository.flush();
-		} catch (DataIntegrityViolationException e) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
+		writeWithUniqueName(categoryRepository::flush);
 
 		return CategoryResponse.from(category);
 	}
@@ -75,5 +63,19 @@ public class CategoryService {
 	private Category findCategory(Long categoryId) {
 		return categoryRepository.findById(categoryId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+	}
+
+	private void writeWithUniqueName(Runnable write) {
+		try {
+			write.run();
+		} catch (DataIntegrityViolationException e) {
+			throw new BusinessException(ErrorCode.PRODUCT_003);
+		}
+	}
+
+	private void rejectDuplicateName(boolean duplicated) {
+		if (duplicated) {
+			throw new BusinessException(ErrorCode.PRODUCT_003);
+		}
 	}
 }
