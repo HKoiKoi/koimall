@@ -22,13 +22,14 @@ import dev.hkoikoi.koimall.domain.stock.service.StockService;
 @ExtendWith(MockitoExtension.class)
 class ProductServiceTests {
 
+	private static final Long PRODUCT_ID = 1L;
 	private static final Long CATEGORY_ID = 1L;
-
-	@InjectMocks
-	private ProductService productService;
 
 	@Mock
 	private StockService stockService;
+
+	@InjectMocks
+	private ProductService productService;
 
 	@Mock
 	private ProductRepository productRepository;
@@ -55,5 +56,22 @@ class ProductServiceTests {
 
 		then(productRepository).should(never()).save(any());
 		then(stockService).should(never()).createStock(any(), anyInt());
+	}
+
+	@Test
+	@DisplayName("없는 상품을 조회하면 실패한다.")
+	void rejectQueryWhenProductDoesNotExist() {
+
+		// given
+		given(productRepository.findWithCategoryById(PRODUCT_ID)).willReturn(Optional.empty());
+
+		// when
+		Throwable throwable = catchThrowable(() -> productService.getProduct(PRODUCT_ID));
+
+		// then
+		assertThat(throwable)
+			.isInstanceOfSatisfying(BusinessException.class,
+				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_001)
+			);
 	}
 }
