@@ -1,5 +1,6 @@
 package dev.hkoikoi.koimall.domain.product.service;
 
+import static dev.hkoikoi.koimall.support.BusinessExceptionAssertions.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.AdditionalAnswers.*;
 import static org.mockito.BDDMockito.*;
@@ -14,7 +15,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.product.dto.CategoryResponse;
 import dev.hkoikoi.koimall.domain.product.dto.CreateCategoryRequest;
@@ -135,13 +135,6 @@ class CategoryServiceTests {
 
 		// then
 		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
-	}
-
-	private void assertBusinessException(Throwable throwable, ErrorCode errorCode) {
-		assertThat(throwable)
-			.isInstanceOf(BusinessException.class)
-			.extracting("errorCode")
-			.isEqualTo(errorCode);
 	}
 
 	private Throwable catchCreateCategory(String name) {

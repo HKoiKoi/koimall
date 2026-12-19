@@ -8,11 +8,14 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import dev.hkoikoi.koimall.TestcontainersConfiguration;
 
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, DatabaseCleaner.class})
 @SpringBootTest
 @AutoConfigureMockMvc
 public abstract class IntegrationTestSupport {
 
 	@Autowired
 	protected MockMvcTester mockMvcTester;
+
+	@Autowired
+	protected DatabaseCleaner databaseCleaner;
 }
