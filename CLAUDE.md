@@ -41,7 +41,7 @@ JPA·시간대 설정(`ddl-auto: validate` 등 5개)은 `application.yml`에 반
 
 - GitHub Flow다. 이슈를 만들고 `{type}/{이슈번호}-{짧은-설명}` 브랜치에서 작업한 뒤 PR로 합친다. 머지는 **merge commit**만 쓰고 squash와 rebase는 쓰지 않는다. 문서화 단계가 끝났으므로 `main`에 직접 커밋하지 않는다. 템플릿은 `.github/`에 있다.
 - CI(`.github/workflows/ci.yml`)는 `main` 대상 PR과 `main` 푸시에서 `./gradlew build`를 실행한다. `build` 검사가 통과해야 머지한다.
-- 커밋 메시지는 `type(scope): 한글 설명`이고 제목 끝에 마침표를 붙이지 않는다. 브랜치의 커밋이 머지 후에도 남으므로 모든 커밋이 이 형식을 따른다.
+- 커밋 메시지는 `type(scope): 한글 설명`이고 제목 끝에 마침표를 붙이지 않으며, 본문 끝에 `Issue: #{이슈번호}`를 붙인다. 브랜치의 커밋이 머지 후에도 남으므로 모든 커밋이 이 형식을 따른다.
 
 ## 문서 작성 규칙
 

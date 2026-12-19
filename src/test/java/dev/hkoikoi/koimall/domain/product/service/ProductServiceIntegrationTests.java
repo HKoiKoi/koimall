@@ -1,7 +1,5 @@
 package dev.hkoikoi.koimall.domain.product.service;
 
-import static dev.hkoikoi.koimall.support.fixture.CategoryFixture.*;
-import static dev.hkoikoi.koimall.support.fixture.ProductFixture.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.BDDMockito.*;
 
@@ -23,6 +21,8 @@ import dev.hkoikoi.koimall.domain.stock.entity.Stock;
 import dev.hkoikoi.koimall.domain.stock.repository.StockRepository;
 import dev.hkoikoi.koimall.domain.stock.service.StockService;
 import dev.hkoikoi.koimall.support.IntegrationTestSupport;
+import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
+import dev.hkoikoi.koimall.support.fixture.ProductFixture;
 
 // 롤백 여부, 지연 로딩, 커밋 결과를 확인하기 위해 @Transactional 붙이지 않음.
 class ProductServiceIntegrationTests extends IntegrationTestSupport {
@@ -52,7 +52,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	void createStockWhenProductIsRegistered() {
 
 		// given
-		Category category = categoryRepository.save(category());
+		Category category = categoryRepository.save(CategoryFixture.category());
 		CreateProductRequest request = createRequest(category.getId());
 
 		// when
@@ -68,7 +68,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	void rejectProductWhenStockCreationFails() {
 
 		// given
-		Category category = categoryRepository.save(category());
+		Category category = categoryRepository.save(CategoryFixture.category());
 		CreateProductRequest request = createRequest(category.getId());
 		willThrow(new IllegalStateException()).given(stockService).createStock(anyLong(), anyInt());
 
@@ -106,8 +106,8 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 
 		// then
 		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
-		assertThat(updatedProduct.getName()).isEqualTo(NAME);
-		assertThat(updatedProduct.getDescription()).isEqualTo(DESCRIPTION);
+		assertThat(updatedProduct.getName()).isEqualTo(ProductFixture.NAME);
+		assertThat(updatedProduct.getDescription()).isEqualTo(ProductFixture.DESCRIPTION);
 		assertThat(updatedProduct.getPrice()).isEqualTo(4000000L);
 		assertThat(updatedProduct.getCategory().getId()).isEqualTo(product.getCategory().getId());
 		assertThat(updatedProduct.getUpdatedAt()).isAfter(product.getUpdatedAt());
@@ -125,9 +125,9 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 
 		// then
 		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
-		assertThat(updatedProduct.getName()).isEqualTo(NAME);
+		assertThat(updatedProduct.getName()).isEqualTo(ProductFixture.NAME);
 		assertThat(updatedProduct.getDescription()).isNull();
-		assertThat(updatedProduct.getPrice()).isEqualTo(PRICE);
+		assertThat(updatedProduct.getPrice()).isEqualTo(ProductFixture.PRICE);
 		assertThat(updatedProduct.getCategory().getId()).isEqualTo(product.getCategory().getId());
 		assertThat(updatedProduct.getUpdatedAt()).isAfter(product.getUpdatedAt());
 	}
@@ -181,11 +181,11 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	}
 
 	private Product saveProduct() {
-		Category category = categoryRepository.save(category());
-		return productRepository.save(product(category));
+		Category category = categoryRepository.save(CategoryFixture.category());
+		return productRepository.save(ProductFixture.product(category));
 	}
 
 	private CreateProductRequest createRequest(Long categoryId) {
-		return new CreateProductRequest(categoryId, NAME, DESCRIPTION, PRICE, 100);
+		return new CreateProductRequest(categoryId, ProductFixture.NAME, ProductFixture.DESCRIPTION, ProductFixture.PRICE, 100);
 	}
 }

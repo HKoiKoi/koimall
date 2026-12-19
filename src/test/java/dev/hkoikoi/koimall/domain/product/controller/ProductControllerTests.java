@@ -18,6 +18,8 @@ import dev.hkoikoi.koimall.domain.product.entity.ProductStatus;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.domain.product.repository.ProductRepository;
 import dev.hkoikoi.koimall.support.IntegrationTestSupport;
+import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
+import dev.hkoikoi.koimall.support.fixture.ProductFixture;
 
 @Transactional
 class ProductControllerTests extends IntegrationTestSupport {
@@ -35,7 +37,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void createProductWhenRequestIsValid() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -58,22 +60,18 @@ class ProductControllerTests extends IntegrationTestSupport {
 			.hasStatus(HttpStatus.CREATED)
 			.bodyJson()
 			.hasPath("$.data.productId")
-			.hasPath("$.data.categoryId")
-			.hasPathSatisfying("$.data.categoryName",
-				categoryName -> assertThat(categoryName).isEqualTo(category.getName())
-			)
-			.hasPathSatisfying("$.data.name",
-				name -> assertThat(name).isEqualTo("그랜드 피아노")
-			)
-			.hasPathSatisfying("$.data.description",
-				description -> assertThat(description).isEqualTo("고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.")
-			)
-			.hasPathSatisfying("$.data.price",
-				price -> assertThat(price).isEqualTo(3500000)
-			)
-			.hasPathSatisfying("$.data.status",
-				status -> assertThat(status).isEqualTo(ProductStatus.ON_SALE.name())
-			);
+			.isLenientlyEqualTo("""
+				{
+					"data": {
+						"categoryId": %d,
+						"categoryName": "%s",
+						"name": "그랜드 피아노",
+						"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
+						"price": 3500000,
+						"status": "ON_SALE"
+					}
+				}
+				""".formatted(category.getId(), category.getName()));
 	}
 
 	@Test
@@ -81,7 +79,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenNameIsBlank() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -114,7 +112,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenNameIsTooLong() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -147,7 +145,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenDescriptionIsTooLong() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -183,10 +181,9 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductUpdateWhenDescriptionIsTooLong() {
 
 		// given
-		Category category = createCategory("가구");
-		Product product = productRepository.save(
-			Product.create(category, "그랜드 피아노", "그랜드 피아노 설명", 3500000L)
-		);
+		Category category = categoryRepository.save(CategoryFixture.category());
+		Product product = productRepository.save(ProductFixture.product(category));
+
 		String updateRequest = """
 			{
 				"description": "%s"
@@ -218,7 +215,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenPriceIsZero() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -251,7 +248,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenInitialStockIsNegative() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -284,10 +281,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void updateProductWhenOnlyPriceIsSent() {
 
 		// given
-		Category category = createCategory("가구");
-		Product product = productRepository.save(
-			Product.create(category, "그랜드 피아노", "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.", 3500000L)
-		);
+		Category category = categoryRepository.save(CategoryFixture.category());
+		Product product = productRepository.save(ProductFixture.product(category));
 
 		String updateRequest = """
 			{
@@ -316,10 +311,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void returnProductWhenProductExists() {
 
 		// given
-		Category category = createCategory("가구");
-		Product product = productRepository.save(
-			Product.create(category, "그랜드 피아노", "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.", 3500000L)
-		);
+		Category category = categoryRepository.save(CategoryFixture.category());
+		Product product = productRepository.save(ProductFixture.product(category));
 
 		// when
 		MvcTestResult result = mockMvcTester
@@ -330,23 +323,26 @@ class ProductControllerTests extends IntegrationTestSupport {
 		assertThat(result)
 			.hasStatus(HttpStatus.OK)
 			.bodyJson()
-			.hasPath("$.data.productId")
-			.hasPath("$.data.categoryId")
-			.hasPathSatisfying("$.data.categoryName",
-				categoryName -> assertThat(categoryName).isEqualTo(category.getName())
-			)
-			.hasPathSatisfying("$.data.name",
-				name -> assertThat(name).isEqualTo("그랜드 피아노")
-			)
-			.hasPathSatisfying("$.data.description",
-				description -> assertThat(description).isEqualTo("고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.")
-			)
-			.hasPathSatisfying("$.data.price",
-				price -> assertThat(price).isEqualTo(3500000)
-			)
-			.hasPathSatisfying("$.data.status",
-				status -> assertThat(status).isEqualTo(ProductStatus.ON_SALE.name())
-			);
+			.isLenientlyEqualTo("""
+				{
+					"data": {
+						"productId": %d,
+						"categoryId": %d,
+						"categoryName": "%s",
+						"name": "%s",
+						"description": "%s",
+						"price": %d,
+						"status": "ON_SALE"
+					}
+				}
+				""".formatted(
+					product.getId(),
+					category.getId(),
+					category.getName(),
+					ProductFixture.NAME,
+					ProductFixture.DESCRIPTION,
+					ProductFixture.PRICE
+				));
 	}
 
 	@Test
@@ -367,10 +363,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void updateStatusWhenStopIsRequested() {
 
 		// given
-		Category category = createCategory("가구");
-		Product product = productRepository.save(
-			Product.create(category, "그랜드 피아노", "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.", 3500000L)
-		);
+		Category category = categoryRepository.save(CategoryFixture.category());
+		Product product = productRepository.save(ProductFixture.product(category));
 
 		// when
 		MvcTestResult result = mockMvcTester
@@ -392,7 +386,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenPriceHasDecimal() {
 
 		// given
-		Category category = createCategory("가구");
+		Category category = categoryRepository.save(CategoryFixture.category());
 		String request = """
 			{
 				"categoryId": %d,
@@ -412,9 +406,5 @@ class ProductControllerTests extends IntegrationTestSupport {
 
 		// then
 		assertProblemDetail(result, ErrorCode.COMMON_002);
-	}
-
-	private Category createCategory(String name) {
-		return categoryRepository.save(Category.create(name));
 	}
 }

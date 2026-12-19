@@ -62,15 +62,9 @@ class GlobalExceptionHandlerTests {
 
 		assertThat(result)
 			.bodyJson()
-			.hasPathSatisfying("$.errors",
-				errors -> assertThat(errors).asArray().hasSize(1)
-			)
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("name")
-			)
-			.hasPathSatisfying("$.errors[0].message",
-				message -> assertThat(message).isEqualTo("name은 필수입니다.")
-			);
+			.isLenientlyEqualTo("""
+				{"errors": [{"field": "name", "message": "name은 필수입니다."}]}
+				""");
 	}
 
 	@Test
@@ -87,15 +81,9 @@ class GlobalExceptionHandlerTests {
 
 		assertThat(result)
 			.bodyJson()
-			.hasPathSatisfying("$.errors",
-				errors -> assertThat(errors).asArray().hasSize(1)
-			)
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("size")
-			)
-			.hasPathSatisfying("$.errors[0].message",
-				message -> assertThat(message).isEqualTo("형식이 올바르지 않습니다.")
-			);
+			.isLenientlyEqualTo("""
+				{"errors": [{"field": "size", "message": "형식이 올바르지 않습니다."}]}
+				""");
 	}
 
 	@Test
@@ -112,15 +100,9 @@ class GlobalExceptionHandlerTests {
 
 		assertThat(result)
 			.bodyJson()
-			.hasPathSatisfying("$.errors",
-				errors -> assertThat(errors).asArray().hasSize(1)
-			)
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("size")
-			)
-			.hasPathSatisfying("$.errors[0].message",
-				message -> assertThat(message).isEqualTo("size는 1 이상이어야 합니다.")
-			);
+			.isLenientlyEqualTo("""
+				{"errors": [{"field": "size", "message": "size는 1 이상이어야 합니다."}]}
+				""");
 	}
 
 	@Test
@@ -177,18 +159,9 @@ class GlobalExceptionHandlerTests {
 			.hasStatus(status)
 			.hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.status",
-				value -> assertThat(value).isEqualTo(status.value())
-			)
-			.hasPathSatisfying("$.code",
-				value -> assertThat(value).isEqualTo(code)
-			)
-			.hasPathSatisfying("$.title",
-				value -> assertThat(value).isEqualTo(title)
-			)
-			.hasPathSatisfying("$.detail",
-				value -> assertThat(value).isEqualTo(detail)
-			);
+			.isLenientlyEqualTo("""
+				{"status": %d, "code": "%s", "title": "%s", "detail": "%s"}
+				""".formatted(status.value(), code, title, detail));
 	}
 
 	@RestController

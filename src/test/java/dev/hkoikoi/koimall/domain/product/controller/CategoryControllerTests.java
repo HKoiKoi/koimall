@@ -226,24 +226,12 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			.hasStatus(HttpStatus.OK)
 			.hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.data.content[0].name",
-				name -> assertThat(name).isEqualTo("의류")
-			)
-			.hasPathSatisfying("$.data.content[1].name",
-				name -> assertThat(name).isEqualTo("잡화")
-			)
-			.hasPathSatisfying("$.data.content[2].name",
-				name -> assertThat(name).isEqualTo("식품")
-			)
-			.hasPathSatisfying("$.data.page",
-				page -> assertThat(page).isEqualTo(0)
-			)
-			.hasPathSatisfying("$.data.size",
-				size -> assertThat(size).isEqualTo(20)
-			)
-			.hasPathSatisfying("$.data.totalElements",
-				totalElements -> assertThat(totalElements).isEqualTo(3)
-			);
+			.isLenientlyEqualTo("""
+				{"data": {"page": 0, "size": 20, "totalElements": 3}}
+				""")
+			.extractingPath("$.data.content[*].name")
+			.asArray()
+			.containsExactly("의류", "잡화", "식품");
 	}
 
 	@Test
