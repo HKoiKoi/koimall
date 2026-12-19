@@ -74,6 +74,7 @@ class CategoryRepositoryTests extends IntegrationTestSupport {
 		);
 
 		assertThat(value).isNotNull();
+
 		return LocalDateTime.parse(value.replace(" ", "T"));
 	}
 

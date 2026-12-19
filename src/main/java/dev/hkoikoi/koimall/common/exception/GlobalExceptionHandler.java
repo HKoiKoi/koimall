@@ -3,7 +3,6 @@ package dev.hkoikoi.koimall.common.exception;
 import java.util.List;
 
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
@@ -35,8 +34,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(
-		@NonNull MethodArgumentNotValidException ex,
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(
+		MethodArgumentNotValidException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
 		@NonNull WebRequest request
@@ -50,7 +49,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleTypeMismatch(
+	protected ResponseEntity<Object> handleTypeMismatch(
 		@NonNull TypeMismatchException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
@@ -71,8 +70,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleHandlerMethodValidationException(
-		@NonNull HandlerMethodValidationException ex,
+	protected ResponseEntity<Object> handleHandlerMethodValidationException(
+		HandlerMethodValidationException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
 		@NonNull WebRequest request
@@ -90,7 +89,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(
+	protected ResponseEntity<Object> handleHttpMessageNotReadable(
 		@NonNull HttpMessageNotReadableException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
@@ -116,11 +115,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return toProblemDetail(errorCode, "잠시 후 다시 시도해 주세요.");
 	}
 
-	private @Nullable ResponseEntity<Object> handleValidationFailure(
-		@NonNull Exception ex,
-		@NonNull HttpHeaders headers,
-		@NonNull HttpStatusCode status,
-		@NonNull WebRequest request,
+	private ResponseEntity<Object> handleValidationFailure(
+		Exception ex,
+		HttpHeaders headers,
+		HttpStatusCode status,
+		WebRequest request,
 		List<FieldErrorDetail> errors
 	) {
 
