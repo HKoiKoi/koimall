@@ -52,6 +52,7 @@ squash 머지와 rebase 머지는 쓰지 않는다.<br>
 
 - 제목은 한글로 쓰고 끝에 마침표를 붙이지 않는다.
 - 이유가 필요하면 본문에 불릿으로 적는다.
+- 본문 끝에는 빈 줄을 두고 `Issue: #{이슈번호}`를 적는다. 예: `Issue: #22`. 이슈는 PR의 `Closes #{이슈번호}`로 닫으므로 커밋에는 `Closes`를 쓰지 않는다.
 - `scope`는 도메인이나 영역 이름을 쓴다. 예: `feat(order): 주문 취소 시 재고 복원`, `docs(adr): ADR-0002 추가`.
 - 한 커밋에는 한 가지 일만 담는다. 포맷 정리는 기능 변경과 섞지 않는다.
 - 브랜치의 커밋이 머지 후에도 남으므로 **모든 커밋**이 이 형식을 따른다.
@@ -135,6 +136,7 @@ dev.hkoikoi.koimall
 - **예외 검증**: `assertThatThrownBy`로 실행과 단언을 한 문장에 묶지 않고, `when`에서 `catchThrowable`로 예외를 받아 `then`에서 `assertThat(thrown)`으로 검사한다. 예외가 나지 않아야 하는 경우는 `assertThat(thrown).isNull()`이다.
 - **DB 제약 위반**: 예외 메시지에 제약 이름(`ck_products_price` 등)이 들어 있는지도 확인한다. 이름 규칙이 함께 검증된다.
 - 단언은 AssertJ를 쓴다.
+- **static import**: 단언 메서드(`assertThat`, `assertProblemDetail` 등)는 static import로 쓴다. 픽스처의 메서드와 상수는 static import하지 않고 클래스명을 붙인다(`CategoryFixture.category()`). 지역 변수와 헷갈리지 않고 테스트용 객체임이 드러난다.
 - 한 테스트는 한 가지 동작만 검증한다.
 - 동시성 테스트로 문제를 먼저 재현하고 해결한 뒤 같은 테스트로 통과를 확인한다. 1단계의 재현 결과는 2단계 개선 전 기준선이 된다.
 - `TestcontainersConfiguration`은 `public`이다. 다른 패키지의 통합 테스트도 `@Import`해서 같은 컨테이너 설정을 쓴다.

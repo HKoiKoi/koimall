@@ -1,5 +1,6 @@
 package dev.hkoikoi.koimall.domain.product.dto;
 
+import dev.hkoikoi.koimall.common.util.TextUtils;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -28,7 +29,7 @@ public record CreateProductRequest(
 ) {
 
 	public CreateProductRequest {
-		name = name == null ? null : name.trim();
-		description = description == null || description.isBlank() ? null : description.trim();
+		name = TextUtils.trim(name);
+		description = TextUtils.trimToNull(description);
 	}
 }

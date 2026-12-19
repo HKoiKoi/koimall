@@ -40,9 +40,9 @@ class ApiResponseTests {
 			.hasStatus(HttpStatus.OK)
 			.hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.data.name",
-				name -> assertThat(name).isEqualTo("KoiKoi")
-			);
+			.isLenientlyEqualTo("""
+				{"data": {"name": "KoiKoi"}}
+				""");
 	}
 
 	@Test
@@ -59,27 +59,17 @@ class ApiResponseTests {
 			.hasStatus(HttpStatus.OK)
 			.hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.data.content",
-				content -> assertThat(content).asArray().hasSize(2)
-			)
-			.hasPathSatisfying("$.data.content[0].name",
-				name -> assertThat(name).isEqualTo("KoiKoi")
-			)
-			.hasPathSatisfying("$.data.content[1].name",
-				name -> assertThat(name).isEqualTo("Hina")
-			)
-			.hasPathSatisfying("$.data.page",
-				page -> assertThat(page).isEqualTo(1)
-			)
-			.hasPathSatisfying("$.data.size",
-				size -> assertThat(size).isEqualTo(2)
-			)
-			.hasPathSatisfying("$.data.totalElements",
-				totalElements -> assertThat(totalElements).isEqualTo(5)
-			)
-			.hasPathSatisfying("$.data.totalPages",
-				totalPages -> assertThat(totalPages).isEqualTo(3)
-			);
+			.isLenientlyEqualTo("""
+				{
+					"data": {
+						"content": [{"name": "KoiKoi"}, {"name": "Hina"}],
+						"page": 1,
+						"size": 2,
+						"totalElements": 5,
+						"totalPages": 3
+					}
+				}
+				""");
 	}
 
 	@Test
@@ -96,9 +86,9 @@ class ApiResponseTests {
 			.hasStatus(HttpStatus.OK)
 			.hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON)
 			.bodyJson()
-			.hasPathSatisfying("$.data.createdAt",
-				createdAt -> assertThat(createdAt).isEqualTo("2026-12-18T16:48:05Z")
-			);
+			.isLenientlyEqualTo("""
+				{"data": {"createdAt": "2026-12-18T16:48:05Z"}}
+				""");
 	}
 
 	@RestController
