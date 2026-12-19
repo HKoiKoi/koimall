@@ -1,5 +1,6 @@
 package dev.hkoikoi.koimall.domain.product.dto;
 
+import dev.hkoikoi.koimall.common.util.TextUtils;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -18,7 +19,7 @@ public record UpdateProductRequest(
 ) {
 
 	public UpdateProductRequest {
-		name = name == null ? null : name.trim();
-		description = description == null ? null : description.trim();
+		name = TextUtils.trim(name);
+		description = TextUtils.trim(description);
 	}
 }
