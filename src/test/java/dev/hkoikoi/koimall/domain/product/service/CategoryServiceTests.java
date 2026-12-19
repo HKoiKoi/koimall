@@ -56,10 +56,10 @@ class CategoryServiceTests {
 		given(categoryRepository.existsByName(name)).willReturn(true);
 
 		// when
-		Throwable throwable = catchCreateCategory(name);
+		Throwable thrown = catchCreateCategory(name);
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -72,10 +72,10 @@ class CategoryServiceTests {
 		);
 
 		// when
-		Throwable throwable = catchCreateCategory("카테고리");
+		Throwable thrown = catchCreateCategory("카테고리");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -100,10 +100,10 @@ class CategoryServiceTests {
 		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.empty());
 
 		// when
-		Throwable throwable = catchUpdateCategory("카테고리");
+		Throwable thrown = catchUpdateCategory("카테고리");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_002);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_002);
 	}
 
 	@Test
@@ -115,10 +115,10 @@ class CategoryServiceTests {
 		given(categoryRepository.existsByNameAndIdNot("잡화", CATEGORY_ID)).willReturn(true);
 
 		// when
-		Throwable throwable = catchUpdateCategory("잡화");
+		Throwable thrown = catchUpdateCategory("잡화");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	@Test
@@ -131,10 +131,10 @@ class CategoryServiceTests {
 			.given(categoryRepository).flush();
 
 		// when
-		Throwable throwable = catchUpdateCategory("잡화");
+		Throwable thrown = catchUpdateCategory("잡화");
 
 		// then
-		assertBusinessException(throwable, ErrorCode.PRODUCT_003);
+		assertBusinessException(thrown, ErrorCode.PRODUCT_003);
 	}
 
 	private Throwable catchCreateCategory(String name) {

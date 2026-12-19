@@ -62,10 +62,10 @@ class StockServiceTests extends IntegrationTestSupport {
 		stockService.createStock(PRODUCT_ID, quantity);
 
 		// when
-		Throwable throwable = catchThrowable(() -> stockService.createStock(PRODUCT_ID, quantity));
+		Throwable thrown = catchThrowable(() -> stockService.createStock(PRODUCT_ID, quantity));
 
 		// then
-		assertThat(throwable)
+		assertThat(thrown)
 			.isInstanceOf(DataIntegrityViolationException.class)
 			.hasMessageContaining("uk_stocks_product_id");
 	}
