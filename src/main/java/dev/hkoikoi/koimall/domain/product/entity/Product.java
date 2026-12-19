@@ -77,4 +77,8 @@ public class Product extends BaseEntity {
 			this.price = price;
 		}
 	}
+	
+	public void stop() {
+		this.status = ProductStatus.STOPPED;
+	}
 }

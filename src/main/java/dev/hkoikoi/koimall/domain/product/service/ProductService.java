@@ -60,9 +60,21 @@ public class ProductService {
 			category = categoryRepository.findById(request.categoryId())
 				.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
 		}
-		
+
 		product.update(category, request.name(), request.description(), request.price());
 
+		productRepository.flush();
+
+		return ProductResponse.from(product);
+	}
+
+	@Transactional
+	public ProductResponse stopProduct(Long productId) {
+
+		Product product = productRepository.findWithCategoryById(productId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
+		
+		product.stop();
 		productRepository.flush();
 
 		return ProductResponse.from(product);
