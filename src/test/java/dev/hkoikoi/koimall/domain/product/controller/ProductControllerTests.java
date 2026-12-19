@@ -316,6 +316,33 @@ class ProductControllerTests extends IntegrationTestSupport {
 			);
 	}
 
+	@Test
+	@DisplayName("가격에 소수를 보내면 등록에 실패한다.")
+	void rejectProductWhenPriceHasDecimal() {
+
+		// given
+		Category category = createCategory("가구");
+		String request = """
+			{
+				"categoryId": %d,
+				"name": "그랜드 피아노",
+				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
+				"price": 39000.5,
+				"initialStock": 100
+			}
+			""".formatted(category.getId());
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.post().uri(URL)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(request)
+			.exchange();
+
+		// then
+		assertProblemDetail(result, ErrorCode.COMMON_002);
+	}
+
 	private Category createCategory(String name) {
 		return categoryRepository.save(Category.create(name));
 	}
