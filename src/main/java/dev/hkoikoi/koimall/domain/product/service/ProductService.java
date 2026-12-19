@@ -5,9 +5,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
-import dev.hkoikoi.koimall.domain.product.dto.ProductCreateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
-import dev.hkoikoi.koimall.domain.product.dto.ProductUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
@@ -34,7 +34,7 @@ public class ProductService {
 	}
 
 	@Transactional
-	public ProductResponse createProduct(ProductCreateRequest request) {
+	public ProductResponse createProduct(CreateProductRequest request) {
 
 		Category category = categoryRepository.findById(request.categoryId())
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
@@ -49,7 +49,7 @@ public class ProductService {
 	}
 
 	@Transactional
-	public ProductResponse updateProduct(Long productId, ProductUpdateRequest request) {
+	public ProductResponse updateProduct(Long productId, UpdateProductRequest request) {
 
 		Product product = productRepository.findWithCategoryById(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
@@ -73,7 +73,7 @@ public class ProductService {
 
 		Product product = productRepository.findWithCategoryById(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
-		
+
 		product.stop();
 		productRepository.flush();
 

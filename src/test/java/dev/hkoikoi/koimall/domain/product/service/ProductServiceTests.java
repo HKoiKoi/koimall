@@ -14,8 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
-import dev.hkoikoi.koimall.domain.product.dto.ProductCreateRequest;
-import dev.hkoikoi.koimall.domain.product.dto.ProductUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.domain.product.repository.ProductRepository;
@@ -44,7 +44,7 @@ class ProductServiceTests {
 	void rejectProductWhenCategoryDoesNotExist() {
 
 		// given
-		ProductCreateRequest request = new ProductCreateRequest(CATEGORY_ID, "상품명", "상품설명", 40000L, 100);
+		CreateProductRequest request = new CreateProductRequest(CATEGORY_ID, "상품명", "상품설명", 40000L, 100);
 		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.empty());
 
 		// when
@@ -86,7 +86,7 @@ class ProductServiceTests {
 
 		// when
 		Throwable throwable = catchThrowable(() -> productService.updateProduct(PRODUCT_ID,
-			new ProductUpdateRequest(CATEGORY_ID, "상품명", "상품설명", 40000L))
+			new UpdateProductRequest(CATEGORY_ID, "상품명", "상품설명", 40000L))
 		);
 
 		// then
@@ -108,7 +108,7 @@ class ProductServiceTests {
 
 		// when
 		Throwable throwable = catchThrowable(() -> productService.updateProduct(PRODUCT_ID,
-			new ProductUpdateRequest(CATEGORY_ID, "상품명", "상품설명", 40000L))
+			new UpdateProductRequest(CATEGORY_ID, "상품명", "상품설명", 40000L))
 		);
 
 		// then

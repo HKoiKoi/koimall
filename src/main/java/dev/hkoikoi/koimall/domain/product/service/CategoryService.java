@@ -10,9 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.common.response.PageResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryCreateRequest;
 import dev.hkoikoi.koimall.domain.product.dto.CategoryResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateCategoryRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateCategoryRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ public class CategoryService {
 	}
 
 	@Transactional
-	public CategoryResponse createCategory(CategoryCreateRequest request) {
+	public CategoryResponse createCategory(CreateCategoryRequest request) {
 
 		if (categoryRepository.existsByName(request.name())) {
 			throw new BusinessException(ErrorCode.PRODUCT_003);
@@ -53,7 +53,7 @@ public class CategoryService {
 	}
 
 	@Transactional
-	public CategoryResponse updateCategory(Long categoryId, CategoryUpdateRequest request) {
+	public CategoryResponse updateCategory(Long categoryId, UpdateCategoryRequest request) {
 
 		Category category = categoryRepository.findById(categoryId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));

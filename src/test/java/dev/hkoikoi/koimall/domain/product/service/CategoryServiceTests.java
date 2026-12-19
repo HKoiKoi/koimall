@@ -16,9 +16,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryCreateRequest;
 import dev.hkoikoi.koimall.domain.product.dto.CategoryResponse;
-import dev.hkoikoi.koimall.domain.product.dto.CategoryUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateCategoryRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateCategoryRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 
@@ -41,7 +41,7 @@ class CategoryServiceTests {
 		given(categoryRepository.saveAndFlush(any(Category.class))).willAnswer(returnsFirstArg());
 
 		// when
-		CategoryResponse category = categoryService.createCategory(new CategoryCreateRequest("  카테고리  "));
+		CategoryResponse category = categoryService.createCategory(new CreateCategoryRequest("  카테고리  "));
 
 		// then
 		assertThat(category.name()).isEqualTo("카테고리");
@@ -86,7 +86,7 @@ class CategoryServiceTests {
 		given(categoryRepository.findById(CATEGORY_ID)).willReturn(Optional.of(Category.create("의류")));
 
 		// when
-		CategoryResponse category = categoryService.updateCategory(CATEGORY_ID, new CategoryUpdateRequest("  잡화  "));
+		CategoryResponse category = categoryService.updateCategory(CATEGORY_ID, new UpdateCategoryRequest("  잡화  "));
 
 		// then
 		assertThat(category.name()).isEqualTo("잡화");
@@ -145,10 +145,10 @@ class CategoryServiceTests {
 	}
 
 	private Throwable catchCreateCategory(String name) {
-		return catchThrowable(() -> categoryService.createCategory(new CategoryCreateRequest(name)));
+		return catchThrowable(() -> categoryService.createCategory(new CreateCategoryRequest(name)));
 	}
 
 	private Throwable catchUpdateCategory(String name) {
-		return catchThrowable(() -> categoryService.updateCategory(CATEGORY_ID, new CategoryUpdateRequest(name)));
+		return catchThrowable(() -> categoryService.updateCategory(CATEGORY_ID, new UpdateCategoryRequest(name)));
 	}
 }

@@ -7,7 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import dev.hkoikoi.koimall.domain.product.dto.ProductUpdateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
@@ -43,7 +43,7 @@ class ProductServiceUpdateTests extends IntegrationTestSupport {
 		);
 
 		// when
-		productService.updateProduct(product.getId(), new ProductUpdateRequest(null, null, null, 4000000L));
+		productService.updateProduct(product.getId(), new UpdateProductRequest(null, null, null, 4000000L));
 
 		// then
 		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
@@ -65,7 +65,7 @@ class ProductServiceUpdateTests extends IntegrationTestSupport {
 		);
 
 		// when
-		productService.updateProduct(product.getId(), new ProductUpdateRequest(null, null, " ", null));
+		productService.updateProduct(product.getId(), new UpdateProductRequest(null, null, " ", null));
 
 		// then
 		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();

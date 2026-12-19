@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
-public record ProductCreateRequest(
+public record CreateProductRequest(
 
 	@NotNull(message = "카테고리 ID는 필수입니다.")
 	Long categoryId,
@@ -27,7 +27,7 @@ public record ProductCreateRequest(
 	Integer initialStock
 ) {
 
-	public ProductCreateRequest {
+	public CreateProductRequest {
 		name = name == null ? null : name.trim();
 		description = description == null || description.isBlank() ? null : description.trim();
 	}

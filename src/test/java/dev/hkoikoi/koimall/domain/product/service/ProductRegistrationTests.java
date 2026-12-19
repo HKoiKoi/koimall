@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import dev.hkoikoi.koimall.domain.product.dto.ProductCreateRequest;
+import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
@@ -50,7 +50,7 @@ class ProductRegistrationTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(Category.create("가구"));
-		ProductCreateRequest request = new ProductCreateRequest(
+		CreateProductRequest request = new CreateProductRequest(
 			category.getId(),
 			"그랜드 피아노",
 			"고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
@@ -72,7 +72,7 @@ class ProductRegistrationTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(Category.create("가구"));
-		ProductCreateRequest request = new ProductCreateRequest(
+		CreateProductRequest request = new CreateProductRequest(
 			category.getId(),
 			"그랜드 피아노",
 			"고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
