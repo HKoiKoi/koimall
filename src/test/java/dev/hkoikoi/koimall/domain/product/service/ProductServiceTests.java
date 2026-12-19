@@ -117,4 +117,21 @@ class ProductServiceTests {
 				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_002)
 			);
 	}
+
+	@Test
+	@DisplayName("없는 상품을 중지하면 실패한다.")
+	void rejectStopWhenProductDoesNotExist() {
+
+		// given
+		given(productRepository.findWithCategoryById(PRODUCT_ID)).willReturn(Optional.empty());
+
+		// when
+		Throwable throwable = catchThrowable(() -> productService.stopProduct(PRODUCT_ID));
+
+		// then
+		assertThat(throwable)
+			.isInstanceOfSatisfying(BusinessException.class,
+				e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.PRODUCT_001)
+			);
+	}
 }
