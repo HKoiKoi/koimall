@@ -42,6 +42,11 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	@Autowired
 	private CategoryRepository categoryRepository;
 
+	private static CreateProductRequest createRequest(Long categoryId) {
+		return new CreateProductRequest(categoryId, ProductFixture.NAME, ProductFixture.DESCRIPTION,
+			ProductFixture.PRICE, 100);
+	}
+
 	@AfterEach
 	void tearDown() {
 		databaseCleaner.clean();
@@ -183,9 +188,5 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	private Product saveProduct() {
 		Category category = categoryRepository.save(CategoryFixture.category());
 		return productRepository.save(ProductFixture.product(category));
-	}
-
-	private CreateProductRequest createRequest(Long categoryId) {
-		return new CreateProductRequest(categoryId, ProductFixture.NAME, ProductFixture.DESCRIPTION, ProductFixture.PRICE, 100);
 	}
 }

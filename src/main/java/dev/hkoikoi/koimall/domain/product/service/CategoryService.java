@@ -24,6 +24,20 @@ public class CategoryService {
 
 	private final CategoryRepository categoryRepository;
 
+	private static void writeWithUniqueName(Runnable write) {
+		try {
+			write.run();
+		} catch (DataIntegrityViolationException e) {
+			throw new BusinessException(ErrorCode.PRODUCT_003);
+		}
+	}
+
+	private static void rejectDuplicateName(boolean duplicated) {
+		if (duplicated) {
+			throw new BusinessException(ErrorCode.PRODUCT_003);
+		}
+	}
+
 	public PageResponse<CategoryResponse> getCategories(int page, int size) {
 
 		PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id"));
@@ -63,19 +77,5 @@ public class CategoryService {
 	private Category findCategory(Long categoryId) {
 		return categoryRepository.findById(categoryId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
-	}
-
-	private void writeWithUniqueName(Runnable write) {
-		try {
-			write.run();
-		} catch (DataIntegrityViolationException e) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
-	}
-
-	private void rejectDuplicateName(boolean duplicated) {
-		if (duplicated) {
-			throw new BusinessException(ErrorCode.PRODUCT_003);
-		}
 	}
 }
