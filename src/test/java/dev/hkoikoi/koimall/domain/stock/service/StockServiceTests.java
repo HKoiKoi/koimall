@@ -104,9 +104,9 @@ class StockServiceTests {
 
 		// then
 		InOrder inOrder = inOrder(stockRepository);
-		then(stockRepository).should(inOrder).findByProductId(1L);
-		then(stockRepository).should(inOrder).findByProductId(2L);
-		then(stockRepository).should(inOrder).findByProductId(3L);
+		then(stockRepository).should(inOrder).findByProductId(FIRST_PRODUCT_ID);
+		then(stockRepository).should(inOrder).findByProductId(SECOND_PRODUCT_ID);
+		then(stockRepository).should(inOrder).findByProductId(THIRD_PRODUCT_ID);
 	}
 
 	@Test
@@ -132,8 +132,8 @@ class StockServiceTests {
 
 		// then
 		InOrder inOrder = inOrder(stockRepository);
-		then(stockRepository).should(inOrder).findByProductId(1L);
-		then(stockRepository).should(inOrder).findByProductId(2L);
-		then(stockRepository).should(inOrder).findByProductId(3L);
+		then(stockRepository).should(inOrder).findByProductId(FIRST_PRODUCT_ID);
+		then(stockRepository).should(inOrder).findByProductId(SECOND_PRODUCT_ID);
+		then(stockRepository).should(inOrder).findByProductId(THIRD_PRODUCT_ID);
 	}
 }
