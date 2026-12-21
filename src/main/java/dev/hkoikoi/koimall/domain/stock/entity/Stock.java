@@ -85,7 +85,12 @@ public class Stock extends BaseEntity {
 	public void restore(int quantity) {
 
 		validatePositive(quantity);
-		this.quantity += quantity;
+
+		long result = (long)this.quantity + quantity;
+
+		validateWithinIntRange(result);
+
+		this.quantity = (int)result;
 	}
 
 	public void adjust(int delta) {
