@@ -28,6 +28,22 @@ class GlobalExceptionHandlerTests {
 	@Autowired
 	private MockMvcTester mockMvcTester;
 
+	private static void assertProblemDetail(
+		MvcTestResult result,
+		HttpStatus status,
+		String code,
+		String title,
+		String detail
+	) {
+		assertThat(result)
+			.hasStatus(status)
+			.hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
+			.bodyJson()
+			.isLenientlyEqualTo("""
+				{"status": %d, "code": "%s", "title": "%s", "detail": "%s"}
+				""".formatted(status.value(), code, title, detail));
+	}
+
 	@Test
 	@DisplayName("비즈니스 예외가 발생하면 에러 코드에 정한 응답을 돌려준다.")
 	void returnProblemDetailWhenBusinessExceptionIsThrown() {
@@ -146,22 +162,6 @@ class GlobalExceptionHandlerTests {
 		assertThat(result)
 			.bodyText()
 			.doesNotContain("secret-internal-message", "IllegalStateException");
-	}
-
-	private void assertProblemDetail(
-		MvcTestResult result,
-		HttpStatus status,
-		String code,
-		String title,
-		String detail
-	) {
-		assertThat(result)
-			.hasStatus(status)
-			.hasContentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
-			.bodyJson()
-			.isLenientlyEqualTo("""
-				{"status": %d, "code": "%s", "title": "%s", "detail": "%s"}
-				""".formatted(status.value(), code, title, detail));
 	}
 
 	@RestController

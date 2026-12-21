@@ -29,6 +29,10 @@ class CategoryRepositoryTests extends IntegrationTestSupport {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
+	private static LocalDateTime toUtc(Instant instant) {
+		return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
+	}
+
 	@Test
 	@DisplayName("[ADR-0003] 생성 시각, 수정 시각은 다시 읽어도 같다.")
 	void returnSameTimestampsWhenReloaded() {
@@ -74,10 +78,7 @@ class CategoryRepositoryTests extends IntegrationTestSupport {
 		);
 
 		assertThat(value).isNotNull();
-		return LocalDateTime.parse(value.replace(" ", "T"));
-	}
 
-	private LocalDateTime toUtc(Instant instant) {
-		return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
+		return LocalDateTime.parse(value.replace(" ", "T"));
 	}
 }

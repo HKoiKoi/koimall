@@ -17,6 +17,8 @@ import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.entity.ProductStatus;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.domain.product.repository.ProductRepository;
+import dev.hkoikoi.koimall.domain.stock.dto.AdjustStockRequest;
+import dev.hkoikoi.koimall.domain.stock.dto.StockResponse;
 import dev.hkoikoi.koimall.domain.stock.entity.Stock;
 import dev.hkoikoi.koimall.domain.stock.repository.StockRepository;
 import dev.hkoikoi.koimall.domain.stock.service.StockService;
@@ -41,6 +43,11 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 
 	@Autowired
 	private CategoryRepository categoryRepository;
+
+	private static CreateProductRequest createRequest(Long categoryId) {
+		return new CreateProductRequest(categoryId, ProductFixture.NAME, ProductFixture.DESCRIPTION,
+			ProductFixture.PRICE, 100);
+	}
 
 	@AfterEach
 	void tearDown() {
@@ -180,12 +187,43 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 		assertThat(response.status()).isEqualTo(ProductStatus.STOPPED);
 	}
 
+	@Test
+	@DisplayName("[ST-07] 중지한 상품도 재고를 조회한다.")
+	void returnStockWhenProductIsStopped() {
+
+		// given
+		Category category = categoryRepository.save(CategoryFixture.category());
+		ProductResponse product = productService.createProduct(createRequest(category.getId()));
+		productService.stopProduct(product.productId());
+
+		// when
+		StockResponse response = productService.getProductStock(product.productId());
+
+		// then
+		assertThat(response.productId()).isEqualTo(product.productId());
+		assertThat(response.quantity()).isEqualTo(100);
+	}
+
+	@Test
+	@DisplayName("[ST-07] 중지한 상품도 재고를 조정한다.")
+	void acceptAdjustmentWhenProductIsStopped() {
+
+		// given
+		Category category = categoryRepository.save(CategoryFixture.category());
+		ProductResponse product = productService.createProduct(createRequest(category.getId()));
+		productService.stopProduct(product.productId());
+
+		// when
+		StockResponse response = productService.adjustProductStock(product.productId(), new AdjustStockRequest(-50));
+
+		// then
+		assertThat(response.productId()).isEqualTo(product.productId());
+		assertThat(response.quantity()).isEqualTo(50);
+		assertThat(stockRepository.findByProductId(product.productId()).orElseThrow().getQuantity()).isEqualTo(50);
+	}
+
 	private Product saveProduct() {
 		Category category = categoryRepository.save(CategoryFixture.category());
 		return productRepository.save(ProductFixture.product(category));
-	}
-
-	private CreateProductRequest createRequest(Long categoryId) {
-		return new CreateProductRequest(categoryId, ProductFixture.NAME, ProductFixture.DESCRIPTION, ProductFixture.PRICE, 100);
 	}
 }

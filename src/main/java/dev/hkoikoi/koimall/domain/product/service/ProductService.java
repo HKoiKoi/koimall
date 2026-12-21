@@ -12,6 +12,8 @@ import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.domain.product.repository.ProductRepository;
+import dev.hkoikoi.koimall.domain.stock.dto.AdjustStockRequest;
+import dev.hkoikoi.koimall.domain.stock.dto.StockResponse;
 import dev.hkoikoi.koimall.domain.stock.service.StockService;
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +32,13 @@ public class ProductService {
 		Product product = findProduct(productId);
 
 		return ProductResponse.from(product);
+	}
+
+	public StockResponse getProductStock(Long productId) {
+
+		validateProductExists(productId);
+
+		return stockService.getStock(productId);
 	}
 
 	@Transactional
@@ -75,6 +84,14 @@ public class ProductService {
 		return ProductResponse.from(product);
 	}
 
+	@Transactional
+	public StockResponse adjustProductStock(Long productId, AdjustStockRequest request) {
+
+		validateProductExists(productId);
+
+		return stockService.adjustStock(productId, request);
+	}
+
 	private Product findProduct(Long productId) {
 		return productRepository.findWithCategoryById(productId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
@@ -83,5 +100,11 @@ public class ProductService {
 	private Category findCategory(Long categoryId) {
 		return categoryRepository.findById(categoryId)
 			.orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_002));
+	}
+
+	private void validateProductExists(Long productId) {
+		if (!productRepository.existsById(productId)) {
+			throw new BusinessException(ErrorCode.PRODUCT_001);
+		}
 	}
 }

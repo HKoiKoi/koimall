@@ -3,7 +3,6 @@ package dev.hkoikoi.koimall.common.exception;
 import java.util.List;
 
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
@@ -24,6 +23,16 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
+	private static ProblemDetail toProblemDetail(ErrorCode errorCode, String detail) {
+
+		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), detail);
+
+		problemDetail.setTitle(errorCode.getTitle());
+		problemDetail.setProperty("code", errorCode.getCode());
+
+		return problemDetail;
+	}
+
 	@ExceptionHandler(BusinessException.class)
 	public ProblemDetail handleBusiness(BusinessException ex) {
 
@@ -35,8 +44,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(
-		@NonNull MethodArgumentNotValidException ex,
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(
+		MethodArgumentNotValidException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
 		@NonNull WebRequest request
@@ -50,7 +59,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleTypeMismatch(
+	protected ResponseEntity<Object> handleTypeMismatch(
 		@NonNull TypeMismatchException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
@@ -71,8 +80,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleHandlerMethodValidationException(
-		@NonNull HandlerMethodValidationException ex,
+	protected ResponseEntity<Object> handleHandlerMethodValidationException(
+		HandlerMethodValidationException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
 		@NonNull WebRequest request
@@ -90,7 +99,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
-	protected @Nullable ResponseEntity<Object> handleHttpMessageNotReadable(
+	protected ResponseEntity<Object> handleHttpMessageNotReadable(
 		@NonNull HttpMessageNotReadableException ex,
 		@NonNull HttpHeaders headers,
 		@NonNull HttpStatusCode status,
@@ -116,11 +125,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return toProblemDetail(errorCode, "잠시 후 다시 시도해 주세요.");
 	}
 
-	private @Nullable ResponseEntity<Object> handleValidationFailure(
-		@NonNull Exception ex,
-		@NonNull HttpHeaders headers,
-		@NonNull HttpStatusCode status,
-		@NonNull WebRequest request,
+	private ResponseEntity<Object> handleValidationFailure(
+		Exception ex,
+		HttpHeaders headers,
+		HttpStatusCode status,
+		WebRequest request,
 		List<FieldErrorDetail> errors
 	) {
 
@@ -140,15 +149,5 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		problemDetail.setProperty("errors", errors);
 
 		return handleExceptionInternal(ex, problemDetail, headers, status, request);
-	}
-
-	private ProblemDetail toProblemDetail(ErrorCode errorCode, String detail) {
-
-		ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(errorCode.getStatus(), detail);
-
-		problemDetail.setTitle(errorCode.getTitle());
-		problemDetail.setProperty("code", errorCode.getCode());
-
-		return problemDetail;
 	}
 }

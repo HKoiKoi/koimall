@@ -15,6 +15,8 @@ import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
 import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
 import dev.hkoikoi.koimall.domain.product.service.ProductService;
+import dev.hkoikoi.koimall.domain.stock.dto.AdjustStockRequest;
+import dev.hkoikoi.koimall.domain.stock.dto.StockResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -30,15 +32,15 @@ public class ProductController {
 		return ApiResponse.of(productService.getProduct(productId));
 	}
 
+	@GetMapping("/{productId}/stock")
+	public ApiResponse<StockResponse> getProductStock(@PathVariable Long productId) {
+		return ApiResponse.of(productService.getProductStock(productId));
+	}
+
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<ProductResponse> createProduct(@Valid @RequestBody CreateProductRequest request) {
 		return ApiResponse.of(productService.createProduct(request));
-	}
-
-	@PostMapping("/{productId}/stop")
-	public ApiResponse<ProductResponse> stopProduct(@PathVariable Long productId) {
-		return ApiResponse.of(productService.stopProduct(productId));
 	}
 
 	@PatchMapping("/{productId}")
@@ -47,5 +49,18 @@ public class ProductController {
 		@Valid @RequestBody UpdateProductRequest request
 	) {
 		return ApiResponse.of(productService.updateProduct(productId, request));
+	}
+
+	@PostMapping("/{productId}/stop")
+	public ApiResponse<ProductResponse> stopProduct(@PathVariable Long productId) {
+		return ApiResponse.of(productService.stopProduct(productId));
+	}
+
+	@PatchMapping("/{productId}/stock")
+	public ApiResponse<StockResponse> adjustProductStock(
+		@PathVariable Long productId,
+		@Valid @RequestBody AdjustStockRequest request
+	) {
+		return ApiResponse.of(productService.adjustProductStock(productId, request));
 	}
 }
