@@ -127,7 +127,7 @@ class StockTests {
 
 		// given
 		Stock stock = Stock.create(PRODUCT_ID, 10);
-		
+
 		// when
 		stock.adjust(-3);
 
@@ -166,7 +166,7 @@ class StockTests {
 	}
 
 	@Test
-	@DisplayName("조정 결과가 INT 범위를 넘으면 수량을 바꾸지 않고 실패한다.")
+	@DisplayName("[ST-08] 조정 결과가 INT 범위를 넘으면 수량을 바꾸지 않고 실패한다.")
 	void rejectAdjustWhenResultExceedsIntRange() {
 
 		// given
@@ -174,6 +174,22 @@ class StockTests {
 
 		// when
 		Throwable thrown = catchThrowable(() -> stock.adjust(1));
+
+		// then
+		assertBusinessException(thrown, ErrorCode.COMMON_001);
+
+		assertThat(stock.getQuantity()).isEqualTo(Integer.MAX_VALUE);
+	}
+
+	@Test
+	@DisplayName("[ST-08] 복원 결과가 INT 범위를 넘으면 수량을 바꾸지 않고 실패한다.")
+	void rejectRestoreWhenResultExceedsIntRange() {
+
+		// given
+		Stock stock = Stock.create(PRODUCT_ID, Integer.MAX_VALUE);
+
+		// when
+		Throwable thrown = catchThrowable(() -> stock.restore(1));
 
 		// then
 		assertBusinessException(thrown, ErrorCode.COMMON_001);
