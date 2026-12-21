@@ -16,6 +16,7 @@ import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.support.IntegrationTestSupport;
 import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
+import dev.hkoikoi.koimall.support.fixture.ProductFixture;
 
 @Transactional
 class ProductCreateControllerTests extends IntegrationTestSupport {
@@ -25,28 +26,35 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	@Autowired
 	private CategoryRepository categoryRepository;
 
+	private static String createRequest(Long categoryId, String name, String description, String price,
+		int initialStock) {
+		return """
+			{
+				"categoryId": %d,
+				"name": "%s",
+				"description": "%s",
+				"price": %s,
+				"initialStock": %d
+			}
+			""".formatted(categoryId, name, description, price, initialStock);
+	}
+
 	@Test
 	@DisplayName("[PD-03] 상품을 등록하면 판매 중 상태로 만든다.")
 	void createProductWhenRequestIsValid() {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "그랜드 피아노",
-				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
-				"price": 3500000,
-				"initialStock": 100
-			}
-			""".formatted(category.getId());
+		String request = createRequest(
+			category.getId(),
+			ProductFixture.NAME,
+			ProductFixture.DESCRIPTION,
+			"3500000",
+			100
+		);
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postProduct(request);
 
 		// then
 		assertThat(result)
@@ -73,31 +81,13 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "  ",
-				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
-				"price": 3500000,
-				"initialStock": 100
-			}
-			""".formatted(category.getId());
+		String request = createRequest(category.getId(), "  ", ProductFixture.DESCRIPTION, "3500000", 100);
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postProduct(request);
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("name")
-			);
+		assertFieldError(result, "name");
 	}
 
 	@Test
@@ -106,31 +96,19 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "%s",
-				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
-				"price": 3500000,
-				"initialStock": 100
-			}
-			""".formatted(category.getId(), "a".repeat(101));
+		String request = createRequest(
+			category.getId(),
+			"a".repeat(101),
+			ProductFixture.DESCRIPTION,
+			"3500000",
+			100
+		);
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postProduct(request);
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("name")
-			);
+		assertFieldError(result, "name");
 	}
 
 	@Test
@@ -139,31 +117,22 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "그랜드 피아노",
-				"description": "%s",
-				"price": 3500000,
-				"initialStock": 100
-			}
-			""".formatted(category.getId(), "a".repeat(5001));
+		String request = createRequest(
+			category.getId(),
+			ProductFixture.NAME,
+			"a".repeat(5001),
+			"3500000",
+			100
+		);
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postProduct(request);
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
+		assertFieldError(result, "description");
 
 		assertThat(result)
 			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("description")
-			)
 			.hasPathSatisfying("$.errors[0].message",
 				message -> assertThat(message).isEqualTo("상품 설명은 최대 5000자까지 가능합니다.")
 			);
@@ -175,31 +144,13 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "그랜드 피아노",
-				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
-				"price": 0,
-				"initialStock": 100
-			}
-			""".formatted(category.getId());
+		String request = createRequest(category.getId(), ProductFixture.NAME, ProductFixture.DESCRIPTION, "0", 100);
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postProduct(request);
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("price")
-			);
+		assertFieldError(result, "price");
 	}
 
 	@Test
@@ -208,31 +159,19 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "그랜드 피아노",
-				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
-				"price": 3500000,
-				"initialStock": -1
-			}
-			""".formatted(category.getId());
+		String request = createRequest(
+			category.getId(),
+			ProductFixture.NAME,
+			ProductFixture.DESCRIPTION,
+			"3500000",
+			-1
+		);
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postProduct(request);
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("initialStock")
-			);
+		assertFieldError(result, "initialStock");
 	}
 
 	@Test
@@ -241,24 +180,26 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 
 		// given
 		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = """
-			{
-				"categoryId": %d,
-				"name": "그랜드 피아노",
-				"description": "고급스러움이 느껴지는 그랜드 피아노. 화려한 파티의 끝을 장식해 줄 아름다운 선율을 선사한다.",
-				"price": 39000.5,
-				"initialStock": 100
-			}
-			""".formatted(category.getId());
+		String request = createRequest(
+			category.getId(),
+			ProductFixture.NAME,
+			ProductFixture.DESCRIPTION,
+			"3500000.5",
+			100
+		);
 
 		// when
-		MvcTestResult result = mockMvcTester
+		MvcTestResult result = postProduct(request);
+
+		// then
+		assertProblemDetail(result, ErrorCode.COMMON_002);
+	}
+
+	private MvcTestResult postProduct(String request) {
+		return mockMvcTester
 			.post().uri(URL)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(request)
 			.exchange();
-
-		// then
-		assertProblemDetail(result, ErrorCode.COMMON_002);
 	}
 }

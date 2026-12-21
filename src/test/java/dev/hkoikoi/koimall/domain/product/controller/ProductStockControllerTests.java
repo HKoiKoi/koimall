@@ -143,12 +143,7 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 			.exchange();
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("delta")
-			);
+		assertFieldError(result, "delta");
 	}
 
 	@Test
@@ -172,6 +167,7 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 
 		// then
 		assertProblemDetail(result, ErrorCode.STOCK_002);
+		
 		assertThat(stockRepository.findByProductId(product.getId()).orElseThrow().getQuantity())
 			.isEqualTo(100);
 	}

@@ -67,13 +67,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			.exchange();
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("name")
-			);
+		assertFieldError(result, "name");
 	}
 
 	@Test
@@ -114,13 +108,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			.exchange();
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("name")
-			);
+		assertFieldError(result, "name");
 	}
 
 	@Test
@@ -244,12 +232,6 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			.exchange();
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
-
-		assertThat(result)
-			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("size")
-			);
+		assertFieldError(result, "size");
 	}
 }

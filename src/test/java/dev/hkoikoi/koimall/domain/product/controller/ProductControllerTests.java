@@ -84,13 +84,10 @@ class ProductControllerTests extends IntegrationTestSupport {
 			.exchange();
 
 		// then
-		assertProblemDetail(result, ErrorCode.COMMON_001);
+		assertFieldError(result, "description");
 
 		assertThat(result)
 			.bodyJson()
-			.hasPathSatisfying("$.errors[0].field",
-				field -> assertThat(field).isEqualTo("description")
-			)
 			.hasPathSatisfying("$.errors[0].message",
 				message -> assertThat(message).isEqualTo("상품 설명은 최대 5000자까지 가능합니다.")
 			);

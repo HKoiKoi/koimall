@@ -20,4 +20,15 @@ public final class ProblemDetailAssertions {
 			.hasPathSatisfying("$.code", code -> assertThat(code).isEqualTo(errorCode.getCode()))
 			.hasPathSatisfying("$.title", title -> assertThat(title).isEqualTo(errorCode.getTitle()));
 	}
+
+	public static void assertFieldError(MvcTestResult result, String field) {
+
+		assertProblemDetail(result, ErrorCode.COMMON_001);
+
+		assertThat(result)
+			.bodyJson()
+			.hasPathSatisfying("$.errors[0].field",
+				value -> assertThat(value).isEqualTo(field)
+			);
+	}
 }
