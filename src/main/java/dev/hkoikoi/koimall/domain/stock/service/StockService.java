@@ -53,9 +53,9 @@ public class StockService {
 
 		List<StockQuantity> sortedItems = sortByProductId(items);
 
-		for (StockQuantity request : sortedItems) {
-			Stock stock = findStockByProductId(request.productId());
-			stock.decrease(request.quantity());
+		for (StockQuantity item : sortedItems) {
+			Stock stock = findStockByProductId(item.productId());
+			stock.decrease(item.quantity());
 		}
 	}
 
@@ -64,9 +64,9 @@ public class StockService {
 
 		List<StockQuantity> sortedItems = sortByProductId(items);
 
-		for (StockQuantity request : sortedItems) {
-			Stock stock = findStockByProductId(request.productId());
-			stock.restore(request.quantity());
+		for (StockQuantity item : sortedItems) {
+			Stock stock = findStockByProductId(item.productId());
+			stock.restore(item.quantity());
 		}
 	}
 
