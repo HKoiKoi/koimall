@@ -28,6 +28,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
+    // QueryDSL
+    implementation("io.github.openfeign.querydsl:querydsl-jpa:7.8")
+    annotationProcessor("jakarta.persistence:jakarta.persistence-api")
+    annotationProcessor("io.github.openfeign.querydsl:querydsl-apt:7.8:jpa")
+
     // Dev Tools
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
