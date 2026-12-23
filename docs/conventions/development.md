@@ -2,7 +2,8 @@
 
 - 상태: 확정
 - 날짜: 2026-12-17
-- 관련 문서: [ADR-0001](../adr/0001-modular-monolith.md), [ADR-0002](../adr/0002-jpa-association-rules.md), [ADR-0003](../adr/0003-identifier-and-data-types.md), [ADR-0004](../adr/0004-domain-collaboration.md)
+- 관련
+  문서: [ADR-0001](../adr/0001-modular-monolith.md), [ADR-0002](../adr/0002-jpa-association-rules.md), [ADR-0003](../adr/0003-identifier-and-data-types.md), [ADR-0004](../adr/0004-domain-collaboration.md)
 
 코드와 저장소를 다루는 공통 규칙을 한 곳에 모은다.<br>
 구조 결정의 이유는 ADR에 있고 이 문서는 **그 결정을 코드에서 어떻게 지키는지**를 적는다.
@@ -17,7 +18,8 @@
 다만 문서화 단계가 끝나기 전까지는 `main`에 직접 커밋하고 그 뒤로는 모든 변경에 이 흐름을 적용한다.
 
 1. **이슈**를 만든다. 무엇을 왜 하는지와 완료 조건을 적는다. 이슈 하나는 브랜치 하나, PR 하나와 짝이 된다. 이슈 템플릿은 `.github/ISSUE_TEMPLATE/`에 있다.
-2. `main`에서 **브랜치**를 만든다. 이름은 `{type}/{이슈번호}-{짧은-설명}` 형식이다. `type`은 커밋 type을 그대로 쓴다. 예: `feat/12-order-cancel`, `docs/3-erd`.
+2. `main`에서 **브랜치**를 만든다. 이름은 `{type}/{이슈번호}-{짧은-설명}` 형식이다. `type`은 커밋 type을 그대로 쓴다. 예: `feat/12-order-cancel`,
+   `docs/3-erd`.
 3. 브랜치에서 **작업**하고 커밋한다. 커밋은 아래 규칙을 따른다.
 4. 브랜치를 푸시하고 **PR**을 연다. 본문에 변경 요약과 확인 방법을 적고 `Closes #이슈번호`로 이슈를 연결한다. PR 템플릿은 `.github/PULL_REQUEST_TEMPLATE.md`에 있다.
 5. 테스트가 통과하고 스스로 리뷰를 마치면 **머지**한다. 머지 후 브랜치는 삭제한다.
@@ -130,14 +132,21 @@ dev.hkoikoi.koimall
 
 ### 작성 규칙
 
-- **이름**: 테스트 클래스는 영문 `{대상}Tests`, 메서드는 영문 camelCase로 `{동사}{대상}When{조건}` 형식이다. 예: `rejectWholeOrderWhenStockIsInsufficient`, `rejectProductWhenPriceIsZero`. 동사는 `reject`(거부), `accept`(허용), `create`(생성), `return`(반환)처럼 결과를 나타낸다. 조건이 항상 같은 묶음(예: 마이그레이션 적용 직후의 스키마 검증)은 `...WhenMigrationIsApplied`처럼 통일해도 된다.
-- **분리**: 테스트 클래스가 300줄을 넘으면 분리를 검토한다. 준비 코드와 요청 호출의 반복을 먼저 줄이고, 그래도 길면 API나 동작 단위로 나눠 `{대상}{동작}{종류}Tests`로 이름 짓는다. 예: `ProductCreateControllerTests`. 나눌 기준이 없으면 그대로 둔다.
-- **`@DisplayName`**: 한글로 `[규칙 ID] 조건이면 결과다.` 형식으로 쓴다. 예: `[OD-07] 재고가 부족하면 주문 전체가 실패한다.`. 규칙 ID가 없는 설계 결정은 `[ADR-0003]`처럼 ADR 번호를 붙이고, 둘 다 없으면 생략한다.
-- **본문 구조**: `// given`, `// when`, `// then` 주석으로 세 구간을 나눈다. `given`에는 준비 데이터를(구조 검증이면 기대하는 값을), `when`에는 검증할 동작을 한 번만, `then`에는 단언을 둔다.
-- **예외 검증**: `assertThatThrownBy`로 실행과 단언을 한 문장에 묶지 않고, `when`에서 `catchThrowable`로 예외를 받아 `then`에서 `assertThat(thrown)`으로 검사한다. 예외가 나지 않아야 하는 경우는 `assertThat(thrown).isNull()`이다.
+- **이름**: 테스트 클래스는 영문 `{대상}Tests`, 메서드는 영문 camelCase로 `{동사}{대상}When{조건}` 형식이다. 예:
+  `rejectWholeOrderWhenStockIsInsufficient`, `rejectProductWhenPriceIsZero`. 동사는 `reject`(거부), `accept`(허용), `create`
+  (생성), `return`(반환)처럼 결과를 나타낸다. 조건이 항상 같은 묶음(예: 마이그레이션 적용 직후의 스키마 검증)은 `...WhenMigrationIsApplied`처럼 통일해도 된다.
+- **분리**: 테스트 클래스가 300줄을 넘으면 분리를 검토한다. 준비 코드와 요청 호출의 반복을 먼저 줄이고, 그래도 길면 API나 동작 단위로 나눠 `{대상}{동작}{종류}Tests`로 이름 짓는다. 예:
+  `ProductCreateControllerTests`. 나눌 기준이 없으면 그대로 둔다.
+- **`@DisplayName`**: 한글로 `[규칙 ID] 조건이면 결과다.` 형식으로 쓴다. 예: `[OD-07] 재고가 부족하면 주문 전체가 실패한다.`. 규칙 ID가 없는 설계 결정은 `[ADR-0003]`
+  처럼 ADR 번호를 붙이고, 둘 다 없으면 생략한다.
+- **본문 구조**: `// given`, `// when`, `// then` 주석으로 세 구간을 나눈다. `given`에는 준비 데이터를(구조 검증이면 기대하는 값을), `when`에는 검증할 동작을 한 번만,
+  `then`에는 단언을 둔다.
+- **예외 검증**: `assertThatThrownBy`로 실행과 단언을 한 문장에 묶지 않고, `when`에서 `catchThrowable`로 예외를 받아 `then`에서 `assertThat(thrown)`
+  으로 검사한다. 예외가 나지 않아야 하는 경우는 `assertThat(thrown).isNull()`이다.
 - **DB 제약 위반**: 예외 메시지에 제약 이름(`ck_products_price` 등)이 들어 있는지도 확인한다. 이름 규칙이 함께 검증된다.
 - 단언은 AssertJ를 쓴다.
-- **static import**: 단언 메서드(`assertThat`, `assertProblemDetail` 등)는 static import로 쓴다. 픽스처의 메서드와 상수는 static import하지 않고 클래스명을 붙인다(`CategoryFixture.category()`). 지역 변수와 헷갈리지 않고 테스트용 객체임이 드러난다.
+- **static import**: 단언 메서드(`assertThat`, `assertProblemDetail` 등)는 static import로 쓴다. 픽스처의 메서드와 상수는 static import하지 않고
+  클래스명을 붙인다(`CategoryFixture.furniture()`). 지역 변수와 헷갈리지 않고 테스트용 객체임이 드러난다.
 - 한 테스트는 한 가지 동작만 검증한다.
 - 동시성 테스트로 문제를 먼저 재현하고 해결한 뒤 같은 테스트로 통과를 확인한다. 1단계의 재현 결과는 2단계 개선 전 기준선이 된다.
 - `TestcontainersConfiguration`은 `public`이다. 다른 패키지의 통합 테스트도 `@Import`해서 같은 컨테이너 설정을 쓴다.
@@ -154,8 +163,8 @@ void rejectWholeOrderWhenStockIsInsufficient() {
     Throwable thrown = catchThrowable(() -> orderService.create(request));
 
     // then
-    assertThat(thrown).isInstanceOf(...);
-    // 재고와 주문이 모두 변하지 않았는지도 확인한다.
+    assertThat(thrown).isInstanceOf(...)
+	// 재고와 주문이 모두 변하지 않았는지도 확인한다.
 }
 ```
 
