@@ -164,6 +164,82 @@ class GlobalExceptionHandlerTests {
 			.doesNotContain("secret-internal-message", "IllegalStateException");
 	}
 
+	@Test
+	@DisplayName("없는 경로를 요청하면 COMMON-004로 응답한다.")
+	void returnProblemDetailWhenPathDoesNotExist() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri("/test/nothing")
+			.exchange();
+
+		// then
+		assertProblemDetail(result, HttpStatus.NOT_FOUND, "COMMON-004", "요청한 경로를 찾을 수 없습니다.", "요청 주소를 확인해 주세요.");
+	}
+
+	@Test
+	@DisplayName("지원하지 않는 메서드면 COMMON-005로 응답한다.")
+	void returnProblemDetailWhenMethodIsNotSupported() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.delete().uri("/test/business-exception")
+			.exchange();
+
+		// then
+		assertProblemDetail(
+			result,
+			HttpStatus.METHOD_NOT_ALLOWED,
+			"COMMON-005",
+			"지원하지 않는 요청 방식입니다.",
+			"요청 메서드를 확인해 주세요."
+		);
+
+		assertThat(result)
+			.hasHeader("Allow", "GET");
+	}
+
+	@Test
+	@DisplayName("지원하지 않는 형식이면 COMMON-006으로 응답한다.")
+	void returnProblemDetailWhenContentTypeIsNotSupported() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.post().uri("/test/validation-exception")
+			.contentType(MediaType.TEXT_PLAIN)
+			.content("name")
+			.exchange();
+
+		// then
+		assertProblemDetail(
+			result,
+			HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+			"COMMON-006",
+			"지원하지 않는 Content-Type입니다.",
+			"요청 Content-Type을 확인해 주세요."
+		);
+	}
+
+	@Test
+	@DisplayName("받을 수 없는 응답 형식을 요청하면 COMMON-007로 응답한다.")
+	void returnProblemDetailWhenResponseTypeIsNotAcceptable() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri("/test/body")
+			.accept(MediaType.TEXT_XML)
+			.exchange();
+
+		// then
+		assertProblemDetail(
+			result,
+			HttpStatus.NOT_ACCEPTABLE,
+			"COMMON-007",
+			"지원하지 않는 응답 형식입니다.",
+			"Accept 헤더를 확인해 주세요."
+		);
+	}
+
 	@RestController
 	static class TestController {
 
@@ -187,6 +263,11 @@ class GlobalExceptionHandlerTests {
 			@Min(value = 1, message = "size는 1 이상이어야 합니다.")
 			int size
 		) {
+		}
+
+		@GetMapping("/test/body")
+		TestRequest body() {
+			return new TestRequest("name");
 		}
 	}
 

@@ -9,6 +9,9 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,6 +19,7 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -115,6 +119,46 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return handleExceptionInternal(ex, problemDetail, headers, status, request);
 	}
 
+	@Override
+	protected ResponseEntity<Object> handleNoResourceFoundException(
+		@NonNull NoResourceFoundException ex,
+		@NonNull HttpHeaders headers,
+		@NonNull HttpStatusCode status,
+		@NonNull WebRequest request
+	) {
+		return handleRequestFailure(ex, ErrorCode.COMMON_004, "요청 주소를 확인해 주세요.", headers, status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpRequestMethodNotSupported(
+		@NonNull HttpRequestMethodNotSupportedException ex,
+		@NonNull HttpHeaders headers,
+		@NonNull HttpStatusCode status,
+		@NonNull WebRequest request
+	) {
+		return handleRequestFailure(ex, ErrorCode.COMMON_005, "요청 메서드를 확인해 주세요.", headers, status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpMediaTypeNotSupported(
+		@NonNull HttpMediaTypeNotSupportedException ex,
+		@NonNull HttpHeaders headers,
+		@NonNull HttpStatusCode status,
+		@NonNull WebRequest request
+	) {
+		return handleRequestFailure(ex, ErrorCode.COMMON_006, "요청 Content-Type을 확인해 주세요.", headers, status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpMediaTypeNotAcceptable(
+		@NonNull HttpMediaTypeNotAcceptableException ex,
+		@NonNull HttpHeaders headers,
+		@NonNull HttpStatusCode status,
+		@NonNull WebRequest request
+	) {
+		return handleRequestFailure(ex, ErrorCode.COMMON_007, "Accept 헤더를 확인해 주세요.", headers, status, request);
+	}
+
 	@ExceptionHandler(Exception.class)
 	public ProblemDetail handleUnexpected(Exception ex) {
 
@@ -147,6 +191,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		ProblemDetail problemDetail = toProblemDetail(errorCode, "요청 값을 확인해 주세요.");
 
 		problemDetail.setProperty("errors", errors);
+
+		return handleExceptionInternal(ex, problemDetail, headers, status, request);
+	}
+
+	private ResponseEntity<Object> handleRequestFailure(
+		Exception ex,
+		ErrorCode errorCode,
+		String detail,
+		HttpHeaders headers,
+		HttpStatusCode status,
+		WebRequest request
+	) {
+
+		log.warn("[{}] code: {}", ex.getClass().getSimpleName(), errorCode.getCode());
+
+		ProblemDetail problemDetail = toProblemDetail(errorCode, detail);
 
 		return handleExceptionInternal(ex, problemDetail, headers, status, request);
 	}
