@@ -27,7 +27,7 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/v1/products")
+@RequestMapping(value = "/api/v1/products", produces = {"application/json", "application/*+json"})
 @RequiredArgsConstructor
 public class ProductController {
 
