@@ -1,16 +1,22 @@
 package dev.hkoikoi.koimall.domain.product.service;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
+import dev.hkoikoi.koimall.common.response.PageResponse;
+import dev.hkoikoi.koimall.common.util.TextUtils;
 import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
+import dev.hkoikoi.koimall.domain.product.dto.ProductSort;
+import dev.hkoikoi.koimall.domain.product.dto.ProductSummaryResponse;
 import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.entity.Product;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
+import dev.hkoikoi.koimall.domain.product.repository.ProductQueryRepository;
 import dev.hkoikoi.koimall.domain.product.repository.ProductRepository;
 import dev.hkoikoi.koimall.domain.stock.dto.AdjustStockRequest;
 import dev.hkoikoi.koimall.domain.stock.dto.StockResponse;
@@ -26,6 +32,7 @@ public class ProductService {
 
 	private final ProductRepository productRepository;
 	private final CategoryRepository categoryRepository;
+	private final ProductQueryRepository productQueryRepository;
 
 	public ProductResponse getProduct(Long productId) {
 
@@ -39,6 +46,21 @@ public class ProductService {
 		validateProductExists(productId);
 
 		return stockService.getStock(productId);
+	}
+
+	public PageResponse<ProductSummaryResponse> searchProducts(
+		Long categoryId,
+		String keyword,
+		ProductSort sort,
+		int page,
+		int size
+	) {
+
+		PageRequest pageRequest = PageRequest.of(page, size);
+
+		return PageResponse.from(
+			productQueryRepository.search(categoryId, TextUtils.trimToNull(keyword), sort, pageRequest)
+		);
 	}
 
 	@Transactional
