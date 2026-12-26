@@ -33,7 +33,7 @@ KoiMall은 Spring Boot 4.2, Java 25, MySQL 8.4 기반 이커머스 백엔드다.
 - **데이터**: PK는 `BIGINT AUTO_INCREMENT`이고 컬럼 이름은 `{단수 엔티티}_id`(`member_id`)이며 엔티티 필드는 `id`다. 금액은 원 단위 `BIGINT`, 시간은 UTC `DATETIME(6)`(`Instant`), Enum은 `STRING`이다. 삭제 기능은 만들지 않는다. 스키마는 Flyway로만 바꾸고 `ddl-auto`는 `validate`다. **`docs/erd/phase1-erd.md`가 `V1__init.sql`의 원본**이다. ([ADR-0003](docs/adr/0003-identifier-and-data-types.md), [ADR-0006](docs/adr/0006-pk-column-naming.md))
 - **도메인 협력**: 같은 트랜잭션 안에서 공개 Service를 동기 호출한다. 여러 상품의 재고는 상품 ID 오름차순으로 차감한다. 1단계 재고 차감은 **일부러 락 없이** 구현하고, 동시성 재현 테스트를 남겨 2단계의 개선 전 기준선으로 쓴다. ([ADR-0004](docs/adr/0004-domain-collaboration.md), [도메인 규칙](docs/domain/rules.md))
 - **인증**: JWT Access Token 단독, HS256이다. 토큰 발급·검증과 보안 설정은 `common/security`에 둔다. ([ADR-0005](docs/adr/0005-authentication.md))
-- **API**: 성공 응답은 `data`로 감싸고 에러는 RFC 9457 Problem Details에 `code`를 더한다. 에러 코드의 기준은 [`docs/api/error-codes.md`](docs/api/error-codes.md)다. 규칙 ID(`OD-07` 등)는 테스트 `@DisplayName`에 붙인다. ([API 규약](docs/api/conventions.md))
+- **API**: 성공 응답은 `data`로 감싸고 에러는 RFC 9457 Problem Details에 `code`를 더한다. 에러 코드의 기준은 [`docs/api/error-codes.md`](docs/api/error-codes.md)다. 컨트롤러의 `@RequestMapping`에는 `produces = {"application/json", "application/*+json"}`를 지정한다. 빠지면 `406`을 응답하면서도 데이터가 바뀐다. 규칙 ID(`OD-07` 등)는 테스트 `@DisplayName`에 붙인다. ([API 규약](docs/api/conventions.md))
 
 JPA·시간대 설정(`ddl-auto: validate` 등 5개)은 `application.yml`에 반영돼 있다. 남은 `domain/*` 패키지는 구현하면서 문서대로 만든다.
 
