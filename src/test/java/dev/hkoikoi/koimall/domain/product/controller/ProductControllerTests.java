@@ -37,8 +37,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void updateProductWhenOnlyPriceIsSent() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
-		Product product = productRepository.save(ProductFixture.product(category));
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		Product product = productRepository.save(ProductFixture.piano(category));
 
 		String updateRequest = """
 			{
@@ -67,8 +67,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectProductUpdateWhenDescriptionIsTooLong() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
-		Product product = productRepository.save(ProductFixture.product(category));
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		Product product = productRepository.save(ProductFixture.piano(category));
 
 		String updateRequest = """
 			{
@@ -98,8 +98,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void returnProductWhenProductExists() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
-		Product product = productRepository.save(ProductFixture.product(category));
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		Product product = productRepository.save(ProductFixture.piano(category));
 
 		// when
 		MvcTestResult result = mockMvcTester
@@ -126,9 +126,9 @@ class ProductControllerTests extends IntegrationTestSupport {
 				product.getId(),
 				category.getId(),
 				category.getName(),
-				ProductFixture.NAME,
-				ProductFixture.DESCRIPTION,
-				ProductFixture.PRICE
+				ProductFixture.PIANO_NAME,
+				ProductFixture.PIANO_DESCRIPTION,
+				ProductFixture.PIANO_PRICE
 			));
 	}
 
@@ -150,8 +150,8 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void updateStatusWhenStopIsRequested() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
-		Product product = productRepository.save(ProductFixture.product(category));
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		Product product = productRepository.save(ProductFixture.piano(category));
 
 		// when
 		MvcTestResult result = mockMvcTester

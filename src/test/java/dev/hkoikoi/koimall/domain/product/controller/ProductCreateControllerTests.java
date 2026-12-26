@@ -44,11 +44,11 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void createProductWhenRequestIsValid() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		String request = createRequest(
 			category.getId(),
-			ProductFixture.NAME,
-			ProductFixture.DESCRIPTION,
+			ProductFixture.PIANO_NAME,
+			ProductFixture.PIANO_DESCRIPTION,
 			"3500000",
 			100
 		);
@@ -80,8 +80,8 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenNameIsBlank() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = createRequest(category.getId(), "  ", ProductFixture.DESCRIPTION, "3500000", 100);
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		String request = createRequest(category.getId(), "  ", ProductFixture.PIANO_DESCRIPTION, "3500000", 100);
 
 		// when
 		MvcTestResult result = postProduct(request);
@@ -95,11 +95,11 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenNameIsTooLong() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		String request = createRequest(
 			category.getId(),
 			"a".repeat(101),
-			ProductFixture.DESCRIPTION,
+			ProductFixture.PIANO_DESCRIPTION,
 			"3500000",
 			100
 		);
@@ -116,10 +116,10 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenDescriptionIsTooLong() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		String request = createRequest(
 			category.getId(),
-			ProductFixture.NAME,
+			ProductFixture.PIANO_NAME,
 			"a".repeat(5001),
 			"3500000",
 			100
@@ -143,8 +143,9 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenPriceIsZero() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
-		String request = createRequest(category.getId(), ProductFixture.NAME, ProductFixture.DESCRIPTION, "0", 100);
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		String request = createRequest(category.getId(), ProductFixture.PIANO_NAME, ProductFixture.PIANO_DESCRIPTION,
+			"0", 100);
 
 		// when
 		MvcTestResult result = postProduct(request);
@@ -158,11 +159,11 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenInitialStockIsNegative() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		String request = createRequest(
 			category.getId(),
-			ProductFixture.NAME,
-			ProductFixture.DESCRIPTION,
+			ProductFixture.PIANO_NAME,
+			ProductFixture.PIANO_DESCRIPTION,
 			"3500000",
 			-1
 		);
@@ -179,11 +180,11 @@ class ProductCreateControllerTests extends IntegrationTestSupport {
 	void rejectProductWhenPriceHasDecimal() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		String request = createRequest(
 			category.getId(),
-			ProductFixture.NAME,
-			ProductFixture.DESCRIPTION,
+			ProductFixture.PIANO_NAME,
+			ProductFixture.PIANO_DESCRIPTION,
 			"3500000.5",
 			100
 		);

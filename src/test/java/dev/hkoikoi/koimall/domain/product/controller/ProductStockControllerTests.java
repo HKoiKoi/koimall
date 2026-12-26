@@ -167,15 +167,15 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 
 		// then
 		assertProblemDetail(result, ErrorCode.STOCK_002);
-		
+
 		assertThat(stockRepository.findByProductId(product.getId()).orElseThrow().getQuantity())
 			.isEqualTo(100);
 	}
 
 	private Product createProductWithStock(int initialStock) {
 
-		Category category = categoryRepository.save(CategoryFixture.category());
-		Product product = productRepository.save(ProductFixture.product(category));
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		Product product = productRepository.save(ProductFixture.piano(category));
 		stockRepository.save(Stock.create(product.getId(), initialStock));
 
 		return product;

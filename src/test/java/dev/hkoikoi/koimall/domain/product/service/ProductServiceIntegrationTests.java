@@ -45,8 +45,8 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	private CategoryRepository categoryRepository;
 
 	private static CreateProductRequest createRequest(Long categoryId) {
-		return new CreateProductRequest(categoryId, ProductFixture.NAME, ProductFixture.DESCRIPTION,
-			ProductFixture.PRICE, 100);
+		return new CreateProductRequest(categoryId, ProductFixture.PIANO_NAME, ProductFixture.PIANO_DESCRIPTION,
+			ProductFixture.PIANO_PRICE, 100);
 	}
 
 	@AfterEach
@@ -59,7 +59,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	void createStockWhenProductIsRegistered() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		CreateProductRequest request = createRequest(category.getId());
 
 		// when
@@ -75,7 +75,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	void rejectProductWhenStockCreationFails() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		CreateProductRequest request = createRequest(category.getId());
 		willThrow(new IllegalStateException()).given(stockService).createStock(anyLong(), anyInt());
 
@@ -113,8 +113,8 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 
 		// then
 		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
-		assertThat(updatedProduct.getName()).isEqualTo(ProductFixture.NAME);
-		assertThat(updatedProduct.getDescription()).isEqualTo(ProductFixture.DESCRIPTION);
+		assertThat(updatedProduct.getName()).isEqualTo(ProductFixture.PIANO_NAME);
+		assertThat(updatedProduct.getDescription()).isEqualTo(ProductFixture.PIANO_DESCRIPTION);
 		assertThat(updatedProduct.getPrice()).isEqualTo(4000000L);
 		assertThat(updatedProduct.getCategory().getId()).isEqualTo(product.getCategory().getId());
 		assertThat(updatedProduct.getUpdatedAt()).isAfter(product.getUpdatedAt());
@@ -132,9 +132,9 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 
 		// then
 		Product updatedProduct = productRepository.findById(product.getId()).orElseThrow();
-		assertThat(updatedProduct.getName()).isEqualTo(ProductFixture.NAME);
+		assertThat(updatedProduct.getName()).isEqualTo(ProductFixture.PIANO_NAME);
 		assertThat(updatedProduct.getDescription()).isNull();
-		assertThat(updatedProduct.getPrice()).isEqualTo(ProductFixture.PRICE);
+		assertThat(updatedProduct.getPrice()).isEqualTo(ProductFixture.PIANO_PRICE);
 		assertThat(updatedProduct.getCategory().getId()).isEqualTo(product.getCategory().getId());
 		assertThat(updatedProduct.getUpdatedAt()).isAfter(product.getUpdatedAt());
 	}
@@ -192,7 +192,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	void returnStockWhenProductIsStopped() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		ProductResponse product = productService.createProduct(createRequest(category.getId()));
 		productService.stopProduct(product.productId());
 
@@ -209,7 +209,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	void acceptAdjustmentWhenProductIsStopped() {
 
 		// given
-		Category category = categoryRepository.save(CategoryFixture.category());
+		Category category = categoryRepository.save(CategoryFixture.furniture());
 		ProductResponse product = productService.createProduct(createRequest(category.getId()));
 		productService.stopProduct(product.productId());
 
@@ -223,7 +223,7 @@ class ProductServiceIntegrationTests extends IntegrationTestSupport {
 	}
 
 	private Product saveProduct() {
-		Category category = categoryRepository.save(CategoryFixture.category());
-		return productRepository.save(ProductFixture.product(category));
+		Category category = categoryRepository.save(CategoryFixture.furniture());
+		return productRepository.save(ProductFixture.piano(category));
 	}
 }
