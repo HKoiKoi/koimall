@@ -42,7 +42,7 @@ dev.hkoikoi.koimall
 ```
 
 - 도메인 사이에는 Entity를 직접 참조하지 않고 **ID로만** 참조합니다. DB 외래 키도 도메인 안에서만 겁니다.
-- 다른 도메인에 공개하는 것은 `service`와 `dto`뿐입니다. 이 규칙은 ArchUnit 테스트로 검증할 예정입니다.
+- 다른 도메인에 공개하는 것은 `service`와 `dto`뿐입니다. 이 규칙은 ArchUnit 테스트로 검증합니다.
 - 도메인 간 협력은 1단계에서 공개 Service의 동기 호출이고 4단계에서 이벤트 방식으로 바뀝니다.
 
 ### 주요 결정
@@ -69,7 +69,7 @@ dev.hkoikoi.koimall
 | 언어, 런타임 | Java 25                                                                          |
 | 프레임워크   | Spring Boot 4.2 (Web MVC, Validation, Data JPA), QueryDSL, Spring Security(예정) |
 | 데이터베이스 | MySQL 8.4, Flyway                                                                |
-| 테스트       | JUnit, Testcontainers(실제 MySQL), ArchUnit(예정)                                |
+| 테스트       | JUnit, Testcontainers(실제 MySQL), ArchUnit                                      |
 | 빌드, 실행   | Gradle, Docker Compose                                                           |
 | CI           | GitHub Actions                                                                   |
 | 계획         | Redis, k6, Prometheus·Grafana, Spring AI, Kafka, Kubernetes                      |
