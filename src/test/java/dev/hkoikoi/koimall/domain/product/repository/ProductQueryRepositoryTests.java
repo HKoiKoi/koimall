@@ -77,4 +77,175 @@ class ProductQueryRepositoryTests extends IntegrationTestSupport {
 		assertThat(result.getContent()).extracting(ProductSummaryResponse::productId).containsExactly(table.getId());
 		assertThat(result.getTotalElements()).isEqualTo(2);
 	}
+
+	@Test
+	@DisplayName("낮은 가격순은 가격이 같으면 상품 ID 내림차순이다.")
+	void sortByPriceAscendingWhenSortIsPriceAsc() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		Product album = productRepository.save(ProductFixture.album(furniture));
+		Product piano = productRepository.save(ProductFixture.piano(furniture));
+		Product table = productRepository.save(ProductFixture.table(furniture));
+		Product sofa = productRepository.save(ProductFixture.sofa(furniture));
+
+		// when
+		Page<ProductSummaryResponse> result = productQueryRepository.search(
+			furniture.getId(),
+			null,
+			ProductSort.priceAsc,
+			PageRequest.of(0, 20)
+		);
+
+		// then
+		assertThat(result.getContent()).extracting(ProductSummaryResponse::productId)
+			.containsExactly(album.getId(), sofa.getId(), table.getId(), piano.getId());
+		assertThat(result.getTotalElements()).isEqualTo(4);
+	}
+
+	@Test
+	@DisplayName("높은 가격순은 가격이 같으면 상품 ID 내림차순이다.")
+	void sortByPriceDescendingWhenSortIsPriceDesc() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		Product sofa = productRepository.save(ProductFixture.sofa(furniture));
+		Product piano = productRepository.save(ProductFixture.piano(furniture));
+		Product table = productRepository.save(ProductFixture.table(furniture));
+		Product album = productRepository.save(ProductFixture.album(furniture));
+
+		// when
+		Page<ProductSummaryResponse> result = productQueryRepository.search(
+			furniture.getId(),
+			null,
+			ProductSort.priceDesc,
+			PageRequest.of(0, 20)
+		);
+
+		// then
+		assertThat(result.getContent()).extracting(ProductSummaryResponse::productId)
+			.containsExactly(piano.getId(), table.getId(), sofa.getId(), album.getId());
+		assertThat(result.getTotalElements()).isEqualTo(4);
+	}
+
+	@Test
+	@DisplayName("최신순은 상품 ID 내림차순이다.")
+	void sortByIdDescendingWhenSortIsLatest() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		Product piano = productRepository.save(ProductFixture.piano(furniture));
+		Product album = productRepository.save(ProductFixture.album(furniture));
+		Product cart = productRepository.save(ProductFixture.cart(furniture));
+		Product table = productRepository.save(ProductFixture.table(furniture));
+
+		// when
+		Page<ProductSummaryResponse> result = productQueryRepository.search(
+			furniture.getId(),
+			null,
+			ProductSort.latest,
+			PageRequest.of(0, 20)
+		);
+
+		// then
+		assertThat(result.getContent()).extracting(ProductSummaryResponse::productId)
+			.containsExactly(table.getId(), cart.getId(), album.getId(), piano.getId());
+		assertThat(result.getTotalElements()).isEqualTo(4);
+	}
+
+	@Test
+	@DisplayName("검색어는 영문 대소문자를 구분하지 않는다.")
+	void matchNameIgnoringCaseWhenKeywordIsGiven() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		productRepository.save(ProductFixture.piano(furniture));
+		Product flag = productRepository.save(
+			Product.create(
+				furniture,
+				"Gehenna Grand Flag",
+				"A grand flag that showcases Gehenna's grandeur. A must-have for formal occasions.",
+				500_000L
+			)
+		);
+
+		// when
+		Page<ProductSummaryResponse> result = productQueryRepository.search(
+			furniture.getId(),
+			"FLAG",
+			ProductSort.latest,
+			PageRequest.of(0, 20)
+		);
+
+		// then
+		assertThat(result.getContent()).extracting(ProductSummaryResponse::productId).containsExactly(flag.getId());
+		assertThat(result.getTotalElements()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("검색어의 %와 _는 일반 문자로 검색한다.")
+	void matchWildcardsLiterallyWhenKeywordHasThem() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		productRepository.save(ProductFixture.piano(furniture));
+		Product flag = productRepository.save(
+			Product.create(
+				furniture,
+				"Gehenna Grand Flag%",
+				"A grand flag that showcases Gehenna's grandeur. A must-have for formal occasions.",
+				500_000L
+			)
+		);
+		Product planter = productRepository.save(
+			Product.create(
+				furniture,
+				"Marble_Planter",
+				"A marble planter filled with fresh greenery, offering both elegance and a refreshing touch.",
+				300_000L
+			)
+		);
+
+		// when
+		Page<ProductSummaryResponse> result1 = productQueryRepository.search(
+			furniture.getId(),
+			"%",
+			ProductSort.latest,
+			PageRequest.of(0, 20)
+		);
+		Page<ProductSummaryResponse> result2 = productQueryRepository.search(
+			furniture.getId(),
+			"_",
+			ProductSort.latest,
+			PageRequest.of(0, 20)
+		);
+
+		// then
+		assertThat(result1.getContent()).extracting(ProductSummaryResponse::productId).containsExactly(flag.getId());
+		assertThat(result1.getTotalElements()).isEqualTo(1);
+		assertThat(result2.getContent()).extracting(ProductSummaryResponse::productId).containsExactly(planter.getId());
+		assertThat(result2.getTotalElements()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("없는 카테고리 ID를 보내면 빈 목록을 반환한다.")
+	void returnEmptyPageWhenCategoryDoesNotExist() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		productRepository.save(ProductFixture.album(furniture));
+		productRepository.save(ProductFixture.piano(furniture));
+
+		// when
+		Page<ProductSummaryResponse> result = productQueryRepository.search(
+			furniture.getId() + 1,
+			null,
+			ProductSort.latest,
+			PageRequest.of(0, 20)
+		);
+
+		// then
+		assertThat(result.getContent()).isEmpty();
+		assertThat(result.getTotalElements()).isZero();
+	}
 }
