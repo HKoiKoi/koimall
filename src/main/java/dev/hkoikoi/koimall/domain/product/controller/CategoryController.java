@@ -23,7 +23,7 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/v1/categories")
+@RequestMapping(value = "/api/v1/categories", produces = {"application/json", "application/*+json"})
 @RequiredArgsConstructor
 public class CategoryController {
 
