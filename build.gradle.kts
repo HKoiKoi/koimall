@@ -33,6 +33,9 @@ dependencies {
     annotationProcessor("jakarta.persistence:jakarta.persistence-api")
     annotationProcessor("io.github.openfeign.querydsl:querydsl-apt:7.8:jpa")
 
+    // Security
+    implementation("org.springframework.security:spring-security-crypto")
+
     // Dev Tools
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
