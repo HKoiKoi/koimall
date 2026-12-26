@@ -1,7 +1,10 @@
 package dev.hkoikoi.koimall.domain.product.service;
 
+import java.util.List;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -41,6 +44,10 @@ public class CategoryService {
 	public PageResponse<CategoryResponse> getCategories(int page, int size) {
 
 		PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id"));
+
+		if (pageRequest.getOffset() > Integer.MAX_VALUE) {
+			return PageResponse.from(new PageImpl<>(List.of(), pageRequest, categoryRepository.count()));
+		}
 
 		Page<CategoryResponse> categories = categoryRepository.findAll(pageRequest)
 			.map(CategoryResponse::from);

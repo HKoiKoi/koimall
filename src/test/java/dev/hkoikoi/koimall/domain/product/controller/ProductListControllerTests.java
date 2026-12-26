@@ -167,4 +167,30 @@ public class ProductListControllerTests extends IntegrationTestSupport {
 		// then
 		assertFieldError(result, "size");
 	}
+
+	@Test
+	@DisplayName("page가 아주 커도 빈 목록을 반환한다.")
+	void returnEmptyContentWhenPageExceedsLastPage() {
+
+		// given
+		Category furniture = categoryRepository.save(CategoryFixture.furniture());
+		productRepository.save(ProductFixture.piano(furniture));
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri(URL)
+			.param("page", String.valueOf(Integer.MAX_VALUE))
+			.param("size", String.valueOf(100))
+			.exchange();
+
+		// then
+		assertThat(result)
+			.hasStatus(HttpStatus.OK)
+			.bodyJson()
+			.hasPathSatisfying("$.data.content", content -> assertThat(content).asArray().isEmpty())
+			.hasPathSatisfying("$.data.page", page -> assertThat(page).isEqualTo(Integer.MAX_VALUE))
+			.hasPathSatisfying("$.data.size", size -> assertThat(size).isEqualTo(100))
+			.hasPathSatisfying("$.data.totalElements", total -> assertThat(total).isEqualTo(1))
+			.hasPathSatisfying("$.data.totalPages", total -> assertThat(total).isEqualTo(1));
+	}
 }

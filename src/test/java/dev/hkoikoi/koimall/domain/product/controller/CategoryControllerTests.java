@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -15,6 +17,7 @@ import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.product.entity.Category;
 import dev.hkoikoi.koimall.domain.product.repository.CategoryRepository;
 import dev.hkoikoi.koimall.support.IntegrationTestSupport;
+import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
 
 @Transactional
 class CategoryControllerTests extends IntegrationTestSupport {
@@ -233,5 +236,35 @@ class CategoryControllerTests extends IntegrationTestSupport {
 
 		// then
 		assertFieldError(result, "size");
+	}
+
+	@CsvSource({
+		"2147483647, 1",
+		"1073741824, 2",
+		"2147483647, 100"
+	})
+	@ParameterizedTest
+	@DisplayName("page가 아주 커도 빈 목록을 반환한다.")
+	void returnEmptyContentWhenPageExceedsLastPage(int page, int size) {
+
+		// given
+		categoryRepository.save(CategoryFixture.furniture());
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri(URL)
+			.param("page", String.valueOf(page))
+			.param("size", String.valueOf(size))
+			.exchange();
+
+		// then
+		assertThat(result)
+			.hasStatus(HttpStatus.OK)
+			.bodyJson()
+			.hasPathSatisfying("$.data.content", content -> assertThat(content).isEmpty())
+			.hasPathSatisfying("$.data.page", value -> assertThat(value).isEqualTo(page))
+			.hasPathSatisfying("$.data.size", value -> assertThat(value).isEqualTo(size))
+			.hasPathSatisfying("$.data.totalElements", value -> assertThat(value).isEqualTo(1))
+			.hasPathSatisfying("$.data.totalPages", value -> assertThat(value).isEqualTo(1));
 	}
 }
