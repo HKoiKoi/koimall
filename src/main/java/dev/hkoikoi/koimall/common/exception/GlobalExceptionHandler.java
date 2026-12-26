@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -146,6 +147,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		@NonNull WebRequest request
 	) {
 		return handleRequestFailure(ex, ErrorCode.COMMON_006, "요청 Content-Type을 확인해 주세요.", headers, status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleHttpMediaTypeNotAcceptable(
+		@NonNull HttpMediaTypeNotAcceptableException ex,
+		@NonNull HttpHeaders headers,
+		@NonNull HttpStatusCode status,
+		@NonNull WebRequest request
+	) {
+		return handleRequestFailure(ex, ErrorCode.COMMON_007, "Accept 헤더를 확인해 주세요.", headers, status, request);
 	}
 
 	@ExceptionHandler(Exception.class)

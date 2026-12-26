@@ -16,6 +16,7 @@ public enum ErrorCode {
 	COMMON_004(HttpStatus.NOT_FOUND, "요청한 경로를 찾을 수 없습니다."),
 	COMMON_005(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
 	COMMON_006(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다."),
+	COMMON_007(HttpStatus.NOT_ACCEPTABLE, "지원하지 않는 응답 형식입니다."),
 
 	// 인증 (AUTH)
 	AUTH_001(HttpStatus.UNAUTHORIZED, "인증이 필요합니다."),

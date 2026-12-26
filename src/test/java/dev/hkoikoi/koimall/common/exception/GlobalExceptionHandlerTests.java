@@ -220,6 +220,26 @@ class GlobalExceptionHandlerTests {
 		);
 	}
 
+	@Test
+	@DisplayName("받을 수 없는 응답 형식을 요청하면 COMMON-007로 응답한다.")
+	void returnProblemDetailWhenResponseTypeIsNotAcceptable() {
+
+		// when
+		MvcTestResult result = mockMvcTester
+			.get().uri("/test/body")
+			.accept(MediaType.TEXT_XML)
+			.exchange();
+
+		// then
+		assertProblemDetail(
+			result,
+			HttpStatus.NOT_ACCEPTABLE,
+			"COMMON-007",
+			"지원하지 않는 응답 형식입니다.",
+			"Accept 헤더를 확인해 주세요."
+		);
+	}
+
 	@RestController
 	static class TestController {
 
@@ -243,6 +263,11 @@ class GlobalExceptionHandlerTests {
 			@Min(value = 1, message = "size는 1 이상이어야 합니다.")
 			int size
 		) {
+		}
+
+		@GetMapping("/test/body")
+		TestRequest body() {
+			return new TestRequest("name");
 		}
 	}
 
