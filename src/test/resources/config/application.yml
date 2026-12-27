@@ -1,0 +1,2 @@
+jwt:
+  secret: test-only-secret-key-do-not-use-in-production
