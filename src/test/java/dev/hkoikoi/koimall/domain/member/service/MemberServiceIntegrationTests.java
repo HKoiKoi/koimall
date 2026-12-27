@@ -17,7 +17,7 @@ import dev.hkoikoi.koimall.domain.member.repository.MemberRepository;
 import dev.hkoikoi.koimall.support.IntegrationTestSupport;
 
 // 커밋 결과를 확인하기 위해 @Transactional 붙이지 않음.
-public class MemberServiceIntegrationTests extends IntegrationTestSupport {
+class MemberServiceIntegrationTests extends IntegrationTestSupport {
 
 	private static final CreateMemberRequest REQUEST =
 		new CreateMemberRequest("email@example.com", "password1", "name");
