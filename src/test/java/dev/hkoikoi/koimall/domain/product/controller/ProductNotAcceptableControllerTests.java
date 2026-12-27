@@ -23,6 +23,7 @@ import dev.hkoikoi.koimall.support.IntegrationTestSupport;
 import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
 import dev.hkoikoi.koimall.support.fixture.ProductFixture;
 
+// 406을 응답하는 요청이 데이터를 바꾸지 않는지 확인한다.
 // 서비스가 커밋한 결과를 확인해야 하므로 @Transactional을 붙이지 않는다.
 class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 
