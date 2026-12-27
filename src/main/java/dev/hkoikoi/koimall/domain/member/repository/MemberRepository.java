@@ -7,5 +7,6 @@ import dev.hkoikoi.koimall.domain.member.entity.Member;
 
 @Repository
 public interface MemberRepository extends JpaRepository<Member, Long> {
+
 	boolean existsByEmail(String email);
 }

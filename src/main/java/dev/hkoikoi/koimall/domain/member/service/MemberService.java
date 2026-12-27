@@ -22,22 +22,30 @@ public class MemberService {
 
 	private final PasswordEncoder passwordEncoder;
 
+	private static void rejectDuplicateEmail(boolean duplicated) {
+		if (duplicated) {
+			throw new BusinessException(ErrorCode.MEMBER_001);
+		}
+	}
+
+	private static void writeWithUniqueEmail(Runnable write) {
+		try {
+			write.run();
+		} catch (DataIntegrityViolationException e) {
+			throw new BusinessException(ErrorCode.MEMBER_001);
+		}
+	}
+
 	@Transactional
 	public MemberResponse createMember(CreateMemberRequest request) {
 
-		if (memberRepository.existsByEmail(request.email())) {
-			throw new BusinessException(ErrorCode.MEMBER_001);
-		}
+		rejectDuplicateEmail(memberRepository.existsByEmail(request.email()));
 
 		String encodedPassword = passwordEncoder.encode(request.password());
 
 		Member member = Member.create(request.email(), encodedPassword, request.name());
 
-		try {
-			memberRepository.saveAndFlush(member);
-		} catch (DataIntegrityViolationException e) {
-			throw new BusinessException(ErrorCode.MEMBER_001);
-		}
+		writeWithUniqueEmail(() -> memberRepository.saveAndFlush(member));
 
 		return MemberResponse.from(member);
 	}
