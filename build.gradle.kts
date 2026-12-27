@@ -34,7 +34,8 @@ dependencies {
     annotationProcessor("io.github.openfeign.querydsl:querydsl-apt:7.8:jpa")
 
     // Security
-    implementation("org.springframework.security:spring-security-crypto")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
 
     // Dev Tools
     compileOnly("org.projectlombok:lombok")
