@@ -1,12 +1,12 @@
 # API 규약
 
 - 상태: 확정
-- 날짜: 2026-12-26
+- 날짜: 2026-12-27
 - 대상 단계: 1단계 모놀리식 + JPA
 - 관련 문서: [도메인 규칙](../domain/rules.md), [ADR-0003](../adr/0003-identifier-and-data-types.md), [ADR-0005](../adr/0005-authentication.md), [에러 코드](error-codes.md), [개발 컨벤션](../conventions/development.md)
 
 모든 엔드포인트가 따르는 공통 규칙이다.<br>
-엔드포인트별 명세는 `phase1-api.md`에 쓴다.
+엔드포인트별 명세는 `phase1/`에 도메인별로 쓰고 목차는 [`phase1-api.md`](phase1-api.md)다.
 
 ## 1. 기본
 
@@ -27,12 +27,12 @@
 - 하위 리소스는 계층으로 표현한다. 예: `/api/v1/orders/{orderId}`.
 - 동작은 HTTP 메서드로 나타낸다.
 
-| 메서드  | 용도                  | 성공 상태                       |
-| ------- | --------------------- | ------------------------------- |
-| `GET`   | 조회한다.             | `200 OK`                        |
-| `POST`  | 만든다.               | `201 Created`                   |
-| `PUT`   | 리소스 전체를 바꾼다. | `200 OK`                        |
-| `PATCH` | 일부만 바꾼다.        | `200 OK`                        |
+| 메서드  | 용도                  | 성공 상태     |
+| ------- | --------------------- | ------------- |
+| `GET`   | 조회한다.             | `200 OK`      |
+| `POST`  | 만든다.               | `201 Created` |
+| `PUT`   | 리소스 전체를 바꾼다. | `200 OK`      |
+| `PATCH` | 일부만 바꾼다.        | `200 OK`      |
 
 - 삭제 기능이 없으므로 `DELETE`는 쓰지 않는다(ADR-0003).
 - 상태를 전이시키는 동작은 `POST /{리소스}/{id}/{동작}` 형식이다. 예: `POST /api/v1/orders/{orderId}/cancel`. 주문 취소는 삭제가 아니라 상태 변경이기 때문이다(`OD-12`).
@@ -86,7 +86,7 @@
 ```json
 {
   "data": {
-    "content": [ { "productId": 12, "name": "린넨 셔츠" } ],
+    "content": [{ "productId": 12, "name": "린넨 셔츠" }],
     "page": 0,
     "size": 20,
     "totalElements": 135,
@@ -159,14 +159,14 @@
 
 springdoc-openapi로 OpenAPI 문서와 Swagger UI를 만든다.
 
-| 항목      | 규칙                                                                                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 의존성    | `org.springdoc:springdoc-openapi-starter-webmvc-ui`다. Spring Boot 4는 3.x 계열을 쓴다. 정확한 버전은 구현할 때 빌드로 확인한다. |
-| 경로      | Swagger UI는 `/swagger-ui.html`, OpenAPI 문서는 `/v3/api-docs`다.                                                                |
-| 노출 범위 | 개발 환경에서만 연다. 운영 프로파일에서는 `springdoc.swagger-ui.enabled=false`로 끈다.                                           |
-| 인증      | `OpenAPI` 빈에 HTTP Bearer(`JWT`) 보안 스킴을 등록한다. Swagger UI에서 토큰을 넣어 호출해 볼 수 있다.                            |
-| 보안 설정 | 개발 환경에서는 위 경로를 인증 없이 열어 둔다(ADR-0005의 보안 설정에 예외로 추가한다).                                           |
-| 문서 기준 | 설계의 기준은 `phase1-api.md`다. springdoc 문서는 구현 결과를 확인하는 용도이며 둘이 어긋나면 명세를 먼저 맞춘다.                |
+| 항목      | 규칙                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 의존성    | `org.springdoc:springdoc-openapi-starter-webmvc-ui`다. Spring Boot 4는 3.x 계열을 쓴다. 정확한 버전은 구현할 때 빌드로 확인한다.     |
+| 경로      | Swagger UI는 `/swagger-ui.html`, OpenAPI 문서는 `/v3/api-docs`다.                                                                    |
+| 노출 범위 | 개발 환경에서만 연다. 운영 프로파일에서는 `springdoc.swagger-ui.enabled=false`로 끈다.                                               |
+| 인증      | `OpenAPI` 빈에 HTTP Bearer(`JWT`) 보안 스킴을 등록한다. Swagger UI에서 토큰을 넣어 호출해 볼 수 있다.                                |
+| 보안 설정 | 개발 환경에서는 위 경로를 인증 없이 열어 둔다(ADR-0005의 보안 설정에 예외로 추가한다).                                               |
+| 문서 기준 | 설계의 기준은 `phase1-api.md`와 `phase1/`의 명세다. springdoc 문서는 구현 결과를 확인하는 용도이며 둘이 어긋나면 명세를 먼저 맞춘다. |
 
 - Controller에는 `@Tag`와 `@Operation`을 최소한으로 붙이고 응답의 필드 설명은 DTO의 `@Schema`로 적는다.
 - 에러 응답은 4xx, 5xx를 공통 형식으로 문서화한다(6장).
