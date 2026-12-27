@@ -12,8 +12,8 @@ public record CreateProductRequest(
 	@NotNull(message = "카테고리 ID는 필수입니다.")
 	Long categoryId,
 
-	@NotBlank(message = "상품명은 필수입니다.")
 	@Size(max = 100, message = "상품명은 최대 100자까지 가능합니다.")
+	@NotBlank(message = "상품명은 필수입니다.")
 	String name,
 
 	@Size(max = 5000, message = "상품 설명은 최대 5000자까지 가능합니다.")
@@ -29,6 +29,7 @@ public record CreateProductRequest(
 ) {
 
 	public CreateProductRequest {
+		
 		name = TextUtils.trim(name);
 		description = TextUtils.trimToNull(description);
 	}

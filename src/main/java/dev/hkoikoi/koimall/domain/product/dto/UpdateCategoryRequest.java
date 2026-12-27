@@ -1,5 +1,6 @@
 package dev.hkoikoi.koimall.domain.product.dto;
 
+import dev.hkoikoi.koimall.common.util.TextUtils;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -11,6 +12,6 @@ public record UpdateCategoryRequest(
 ) {
 
 	public UpdateCategoryRequest {
-		name = name == null ? null : name.trim();
+		name = TextUtils.trim(name);
 	}
 }
