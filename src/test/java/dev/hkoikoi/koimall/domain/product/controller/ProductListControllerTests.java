@@ -21,7 +21,7 @@ import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
 import dev.hkoikoi.koimall.support.fixture.ProductFixture;
 
 @Transactional
-public class ProductListControllerTests extends IntegrationTestSupport {
+class ProductListControllerTests extends IntegrationTestSupport {
 
 	private static final String URL = "/api/v1/products";
 
@@ -153,9 +153,9 @@ public class ProductListControllerTests extends IntegrationTestSupport {
 		assertFieldError(result, "sort");
 	}
 
+	@DisplayName("페이지 크기가 범위를 벗어나면 거부한다.")
 	@ValueSource(ints = {0, 101})
 	@ParameterizedTest
-	@DisplayName("페이지 크기가 범위를 벗어나면 거부한다.")
 	void rejectRequestWhenSizeIsOutOfRange(int size) {
 
 		// when

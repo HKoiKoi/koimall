@@ -1,0 +1,29 @@
+package dev.hkoikoi.koimall.domain.member.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import dev.hkoikoi.koimall.common.response.ApiResponse;
+import dev.hkoikoi.koimall.domain.member.dto.CreateMemberRequest;
+import dev.hkoikoi.koimall.domain.member.dto.MemberResponse;
+import dev.hkoikoi.koimall.domain.member.service.MemberService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping(value = "/api/v1/members", produces = {"application/json", "application/*+json"})
+@RequiredArgsConstructor
+public class MemberController {
+
+	private final MemberService memberService;
+
+	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
+	public ApiResponse<MemberResponse> createMember(@Valid @RequestBody CreateMemberRequest request) {
+		return ApiResponse.of(memberService.createMember(request));
+	}
+}

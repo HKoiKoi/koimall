@@ -23,8 +23,9 @@ import dev.hkoikoi.koimall.support.IntegrationTestSupport;
 import dev.hkoikoi.koimall.support.fixture.CategoryFixture;
 import dev.hkoikoi.koimall.support.fixture.ProductFixture;
 
+// 406을 응답하는 요청이 데이터를 바꾸지 않는지 확인한다.
 // 서비스가 커밋한 결과를 확인해야 하므로 @Transactional을 붙이지 않는다.
-class NotAcceptableControllerTests extends IntegrationTestSupport {
+class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 
 	private static final String CATEGORY_URL = "/api/v1/categories";
 	private static final String PRODUCT_URL = "/api/v1/products";
@@ -43,7 +44,7 @@ class NotAcceptableControllerTests extends IntegrationTestSupport {
 	void tearDown() {
 		databaseCleaner.clean();
 	}
-	
+
 	@Test
 	@DisplayName("받을 수 없는 응답 형식이면 카테고리를 등록하지 않는다.")
 	void rejectCategoryCreationWhenAcceptIsUnsupported() {
