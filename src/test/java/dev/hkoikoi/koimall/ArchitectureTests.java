@@ -171,8 +171,8 @@ public class ArchitectureTests {
 		ArchRule rule = noClasses()
 			.that().resideInAPackage(DOMAIN + from + "..")
 			.should().dependOnClassesThat().resideInAnyPackage(forbidden)
-			// member, order 도메인을 만들면 지운다.
-			.allowEmptyShould(from.equals("member") || from.equals("order"));
+			// order 도메인을 만들면 지운다.
+			.allowEmptyShould(from.equals("order"));
 
 		// when
 		Throwable thrown = catchThrowable(() -> rule.check(CLASSES));
