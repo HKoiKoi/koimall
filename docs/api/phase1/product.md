@@ -13,7 +13,7 @@
 | `PATCH` | `/api/v1/categories/{categoryId}` | 카테고리 이름을 바꾼다. | ADMIN  | P-01       |
 | `GET`   | `/api/v1/categories`              | 카테고리 목록을 본다.   | 누구나 | P-02       |
 
-- ADMIN 제한은 인증 이슈에서 적용한다. 그전까지는 인증 없이 호출할 수 있으므로 외부에 배포하지 않는다.
+- 카테고리 등록(`POST /api/v1/categories`)과 이름 수정(`PATCH /api/v1/categories/{categoryId}`)은 `ADMIN` 토큰이 필요하다. 응답은 [API 규약](../conventions.md) 3장을 따른다.
 - 삭제는 제공하지 않는다(`CT-03`). 카테고리는 계층 없이 평면 구조다(`CT-02`).
 
 ### 카테고리 리소스
@@ -137,7 +137,7 @@
 | `POST`  | `/api/v1/products/{productId}/stop` | 판매를 중지한다.  | ADMIN  | P-07       |
 | `GET`   | `/api/v1/products`                  | 상품 목록을 본다. | 누구나 | P-06       |
 
-- ADMIN 제한은 인증 이슈에서 적용한다. 그전까지는 인증 없이 호출할 수 있으므로 외부에 배포하지 않는다.
+- 상품 등록(`POST /api/v1/products`), 수정(`PATCH /api/v1/products/{productId}`), 판매 중지(`POST /api/v1/products/{productId}/stop`)는 `ADMIN` 토큰이 필요하다. 응답은 [API 규약](../conventions.md) 3장을 따른다.
 - 삭제는 제공하지 않는다(`PD-07`).
 
 ### 상품 리소스
