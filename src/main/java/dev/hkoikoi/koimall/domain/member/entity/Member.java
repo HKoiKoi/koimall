@@ -56,4 +56,16 @@ public class Member extends BaseEntity {
 
 		return member;
 	}
+
+	public static Member createAdmin(String email, String password, String name) {
+
+		Member member = new Member();
+
+		member.email = email;
+		member.password = password;
+		member.name = name;
+		member.role = MemberRole.ADMIN;
+
+		return member;
+	}
 }
