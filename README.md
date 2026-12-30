@@ -21,7 +21,7 @@
 | 4    | MSA 전환           | 도메인 분리, 이벤트 기반 협력(Outbox, Saga), 분산 추적                 | 예정               |
 | 5    | Kubernetes 배포    | Helm, HPA, CI/CD, 부하 테스트로 스케일아웃 효과 검증                   | 예정               |
 
-현재는 1단계의 설계 문서를 마치고 DB 스키마(Flyway `V1`)와 JPA 공통 기반(`BaseEntity`, 설정), API 공통 응답과 에러 처리, 카테고리 API(등록, 이름 수정, 목록 조회), 상품 API(등록, 수정, 목록 조회, 상세 조회, 판매 중지), 재고(상품 등록 시 생성, 조회와 조정 API, 주문에서 쓸 차감과 복원), 회원 가입 API, 로그인 API(JWT Access Token 발급)까지 구현한 상태입니다. 토큰 검증과 인가는 아직 없습니다.<br>
+현재는 1단계의 설계 문서를 마치고 DB 스키마(Flyway `V1`)와 JPA 공통 기반(`BaseEntity`, 설정), API 공통 응답과 에러 처리, 카테고리 API(등록, 이름 수정, 목록 조회), 상품 API(등록, 수정, 목록 조회, 상세 조회, 판매 중지), 재고(상품 등록 시 생성, 조회와 조정 API, 주문에서 쓸 차감과 복원), 회원 가입 API, 로그인 API(JWT Access Token 발급), 토큰 검증과 역할별 인가, 관리자 계정 생성까지 구현한 상태입니다.<br>
 2단계부터는 측정 결과를 이 표에 연결합니다.
 
 ## 설계 하이라이트
@@ -64,15 +64,15 @@ dev.hkoikoi.koimall
 
 ## 기술 스택
 
-| 영역         | 사용 기술                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| 언어, 런타임 | Java 25                                                                                                            |
-| 프레임워크   | Spring Boot 4.2 (Web MVC, Validation, Data JPA), QueryDSL, Spring Security(지금은 비밀번호 해시와 JWT 발급에 사용) |
-| 데이터베이스 | MySQL 8.4, Flyway                                                                                                  |
-| 테스트       | JUnit, Testcontainers(실제 MySQL), ArchUnit                                                                        |
-| 빌드, 실행   | Gradle, Docker Compose                                                                                             |
-| CI           | GitHub Actions                                                                                                     |
-| 계획         | Redis, k6, Prometheus·Grafana, Spring AI, Kafka, Kubernetes                                                        |
+| 영역         | 사용 기술                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 언어, 런타임 | Java 25                                                                                                          |
+| 프레임워크   | Spring Boot 4.2 (Web MVC, Validation, Data JPA), QueryDSL, Spring Security(비밀번호 해시, JWT 발급과 검증, 인가) |
+| 데이터베이스 | MySQL 8.4, Flyway                                                                                                |
+| 테스트       | JUnit, Testcontainers(실제 MySQL), ArchUnit                                                                      |
+| 빌드, 실행   | Gradle, Docker Compose                                                                                           |
+| CI           | GitHub Actions                                                                                                   |
+| 계획         | Redis, k6, Prometheus·Grafana, Spring AI, Kafka, Kubernetes                                                      |
 
 ## 문서
 
@@ -89,7 +89,7 @@ dev.hkoikoi.koimall
 
 ## 로컬 실행
 
-> 1단계를 구현하는 중이라 지금은 [카테고리, 상품, 재고, 회원 가입, 로그인 API](docs/api/phase1-api.md)만 호출할 수 있습니다. 아직 토큰 검증이 없어 누구나 등록, 수정, 재고 조정을 할 수 있으므로 외부에 배포하지 않습니다.
+> 1단계를 구현하는 중이라 지금은 [카테고리, 상품, 재고, 회원 가입, 로그인 API](docs/api/phase1-api.md)만 호출할 수 있습니다. 상품·카테고리의 등록과 수정, 판매 중지, 재고 조정은 `ADMIN` 토큰이 필요합니다.
 
 필요한 것은 JDK 25와 Docker입니다.
 
@@ -98,6 +98,8 @@ dev.hkoikoi.koimall
    ```bash
    cp .env.sample .env
    ```
+
+   관리자 API를 호출하려면 `ADMIN_EMAIL`과 `ADMIN_PASSWORD`도 채웁니다. 기동할 때 계정이 없으면 만들며, 이 계정으로 로그인해 받은 토큰을 `Authorization: Bearer {accessToken}` 헤더로 보냅니다. 둘 다 비우면 만들지 않고, 하나만 채우거나 가입 규칙에 맞지 않으면 애플리케이션이 기동하지 않습니다.
 
 2. 애플리케이션을 실행합니다. 개발 모드에서는 `spring-boot-docker-compose`가 `compose.yaml`의 MySQL을 자동으로 올립니다. 기동하면 Flyway가 `src/main/resources/db/migration`의 `V1__init.sql`을 적용해 테이블 6개를 만듭니다.
 
