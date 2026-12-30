@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -37,11 +38,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postCategory(request);
 
 		// then
 		assertThat(result)
@@ -63,11 +60,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postCategory(request);
 
 		// then
 		assertFieldError(result, "name");
@@ -84,11 +77,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postCategory(request);
 
 		// then
 		assertProblemDetail(result, ErrorCode.PRODUCT_003);
@@ -104,11 +93,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""".formatted("a".repeat(51));
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.post().uri(URL)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = postCategory(request);
 
 		// then
 		assertFieldError(result, "name");
@@ -125,11 +110,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL + "/" + savedCategory.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = patchCategory(savedCategory, request);
 
 		// then
 		assertThat(result)
@@ -153,11 +134,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL + "/" + savedCategory.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = patchCategory(savedCategory, request);
 
 		// then
 		assertThat(result)
@@ -181,11 +158,7 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL + "/" + savedCategory.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(request)
-			.exchange();
+		MvcTestResult result = patchCategory(savedCategory, request);
 
 		// then
 		assertThat(result)
@@ -266,5 +239,23 @@ class CategoryControllerTests extends IntegrationTestSupport {
 			.hasPathSatisfying("$.data.size", value -> assertThat(value).isEqualTo(size))
 			.hasPathSatisfying("$.data.totalElements", value -> assertThat(value).isEqualTo(1))
 			.hasPathSatisfying("$.data.totalPages", value -> assertThat(value).isEqualTo(1));
+	}
+
+	private MvcTestResult postCategory(String request) {
+		return mockMvcTester
+			.post().uri(URL)
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(request)
+			.exchange();
+	}
+
+	private MvcTestResult patchCategory(Category savedCategory, String request) {
+		return mockMvcTester
+			.patch().uri(URL + "/" + savedCategory.getId())
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(request)
+			.exchange();
 	}
 }

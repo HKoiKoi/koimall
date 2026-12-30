@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import dev.hkoikoi.koimall.TestcontainersConfiguration;
+import dev.hkoikoi.koimall.common.security.JwtTokenProvider;
 
 @Import({TestcontainersConfiguration.class, DatabaseCleaner.class})
 @SpringBootTest
@@ -18,4 +19,11 @@ public abstract class IntegrationTestSupport {
 
 	@Autowired
 	protected DatabaseCleaner databaseCleaner;
+
+	@Autowired
+	private JwtTokenProvider jwtTokenProvider;
+
+	protected String adminAuthorization() {
+		return "Bearer " + jwtTokenProvider.issue(1L, "ADMIN").value();
+	}
 }

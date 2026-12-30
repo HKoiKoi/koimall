@@ -12,7 +12,7 @@
 | `GET`   | `/api/v1/products/{productId}/stock` | 재고를 본다.          | 누구나 | S-01       |
 | `PATCH` | `/api/v1/products/{productId}/stock` | 재고 수량을 조정한다. | ADMIN  | S-02       |
 
-- ADMIN 제한은 인증 이슈에서 적용한다. 그전까지는 인증 없이 호출할 수 있으므로 외부에 배포하지 않는다.
+- 재고 조정(`PATCH /api/v1/products/{productId}/stock`)은 `ADMIN` 토큰이 필요하다. 응답은 [API 규약](../conventions.md) 3장을 따른다.
 - `STOPPED` 상품도 조회하고 조정할 수 있다(`ST-07`).
 - 차감(S-03)과 복원(S-04)은 API를 두지 않는다. 주문 생성과 취소가 `StockService`를 호출한다.
 

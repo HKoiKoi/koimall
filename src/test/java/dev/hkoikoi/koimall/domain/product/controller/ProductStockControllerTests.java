@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -76,11 +77,7 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL, product.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(adjustmentRequest)
-			.exchange();
+		MvcTestResult result = patchStock(product.getId(), adjustmentRequest);
 
 		// then
 		assertThat(result)
@@ -121,11 +118,7 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL, MISSING_PRODUCT_ID)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(adjustmentRequest)
-			.exchange();
+		MvcTestResult result = patchStock(MISSING_PRODUCT_ID, adjustmentRequest);
 
 		// then
 		assertProblemDetail(result, ErrorCode.PRODUCT_001);
@@ -136,11 +129,7 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 	void rejectAdjustmentWhenDeltaIsMissing() {
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL, MISSING_PRODUCT_ID)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{}")
-			.exchange();
+		MvcTestResult result = patchStock(MISSING_PRODUCT_ID, "{}");
 
 		// then
 		assertFieldError(result, "delta");
@@ -159,11 +148,7 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL, product.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(adjustmentRequest)
-			.exchange();
+		MvcTestResult result = patchStock(product.getId(), adjustmentRequest);
 
 		// then
 		assertProblemDetail(result, ErrorCode.STOCK_002);
@@ -179,5 +164,14 @@ class ProductStockControllerTests extends IntegrationTestSupport {
 		stockRepository.save(Stock.create(product.getId(), initialStock));
 
 		return product;
+	}
+
+	private MvcTestResult patchStock(Long productId, String request) {
+		return mockMvcTester
+			.patch().uri(URL, productId)
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(request)
+			.exchange();
 	}
 }

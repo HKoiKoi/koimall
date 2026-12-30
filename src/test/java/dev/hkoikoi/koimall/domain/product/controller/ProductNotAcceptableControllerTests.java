@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -57,6 +58,7 @@ class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.post().uri(CATEGORY_URL)
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.accept(MediaType.TEXT_XML)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(request)
@@ -80,6 +82,7 @@ class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.patch().uri(CATEGORY_URL + "/" + category.getId())
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.accept(MediaType.TEXT_XML)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(request)
@@ -104,6 +107,7 @@ class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.post().uri(PRODUCT_URL)
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.accept(MediaType.TEXT_XML)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(request)
@@ -128,6 +132,7 @@ class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.patch().uri(PRODUCT_URL + "/" + product.getId())
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.accept(MediaType.TEXT_XML)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(request)
@@ -149,6 +154,7 @@ class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.post().uri(PRODUCT_URL + "/" + product.getId() + "/stop")
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.accept(MediaType.TEXT_XML)
 			.exchange();
 
@@ -172,6 +178,7 @@ class ProductNotAcceptableControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.patch().uri(PRODUCT_URL + "/" + product.getId() + "/stock")
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.accept(MediaType.TEXT_XML)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(request)
