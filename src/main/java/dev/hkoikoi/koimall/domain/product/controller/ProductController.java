@@ -1,6 +1,7 @@
 package dev.hkoikoi.koimall.domain.product.controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -60,12 +61,14 @@ public class ProductController {
 	}
 
 	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<ProductResponse> createProduct(@Valid @RequestBody CreateProductRequest request) {
 		return ApiResponse.of(productService.createProduct(request));
 	}
 
 	@PatchMapping("/{productId}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ApiResponse<ProductResponse> updateProduct(
 		@PathVariable Long productId,
 		@Valid @RequestBody UpdateProductRequest request
@@ -74,10 +77,12 @@ public class ProductController {
 	}
 
 	@PostMapping("/{productId}/stop")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ApiResponse<ProductResponse> stopProduct(@PathVariable Long productId) {
 		return ApiResponse.of(productService.stopProduct(productId));
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@PatchMapping("/{productId}/stock")
 	public ApiResponse<StockResponse> adjustProductStock(
 		@PathVariable Long productId,

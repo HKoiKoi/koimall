@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -157,6 +158,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		@NonNull WebRequest request
 	) {
 		return handleRequestFailure(ex, ErrorCode.COMMON_007, "Accept 헤더를 확인해 주세요.", headers, status, request);
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public void handleAccessDenied(AccessDeniedException ex) {
+		throw ex;    // SecurityErrorHandler에서 처리하도록 위임
 	}
 
 	@ExceptionHandler(Exception.class)

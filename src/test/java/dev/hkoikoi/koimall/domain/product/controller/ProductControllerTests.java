@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -47,11 +48,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 			""";
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL + "/" + product.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(updateRequest)
-			.exchange();
+		MvcTestResult result = patchProduct(product, updateRequest);
 
 		// then
 		assertThat(result)
@@ -77,11 +74,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 			""".formatted("a".repeat(5001));
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.patch().uri(URL + "/" + product.getId())
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(updateRequest)
-			.exchange();
+		MvcTestResult result = patchProduct(product, updateRequest);
 
 		// then
 		assertFieldError(result, "description");
@@ -102,9 +95,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 		Product product = productRepository.save(ProductFixture.piano(category));
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.get().uri(URL + "/" + product.getId())
-			.exchange();
+		MvcTestResult result = getProduct(String.valueOf(product.getId()));
 
 		// then
 		assertThat(result)
@@ -137,9 +128,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 	void rejectQueryWhenProductIsMissing() {
 
 		// when
-		MvcTestResult result = mockMvcTester
-			.get().uri(URL + "/999")
-			.exchange();
+		MvcTestResult result = getProduct("999");
 
 		// then
 		assertProblemDetail(result, ErrorCode.PRODUCT_001);
@@ -156,6 +145,7 @@ class ProductControllerTests extends IntegrationTestSupport {
 		// when
 		MvcTestResult result = mockMvcTester
 			.post().uri(URL + "/" + product.getId() + "/stop")
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
 			.contentType(MediaType.APPLICATION_JSON)
 			.exchange();
 
@@ -166,5 +156,20 @@ class ProductControllerTests extends IntegrationTestSupport {
 			.hasPathSatisfying("$.data.status",
 				status -> assertThat(status).isEqualTo(ProductStatus.STOPPED.name())
 			);
+	}
+
+	private MvcTestResult getProduct(String productId) {
+		return mockMvcTester
+			.get().uri(URL + "/" + productId)
+			.exchange();
+	}
+
+	private MvcTestResult patchProduct(Product product, String updateRequest) {
+		return mockMvcTester
+			.patch().uri(URL + "/" + product.getId())
+			.header(HttpHeaders.AUTHORIZATION, adminAuthorization())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(updateRequest)
+			.exchange();
 	}
 }

@@ -2,7 +2,9 @@ package dev.hkoikoi.koimall.common.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -15,8 +17,18 @@ import lombok.RequiredArgsConstructor;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
+	private static final String MEMBERS = "/api/v1/members";
+	private static final String LOGIN = "/api/v1/auth/login";
+	private static final String CATEGORIES = "/api/v1/categories";
+	private static final String CATEGORY = CATEGORIES + "/*";
+	private static final String PRODUCTS = "/api/v1/products";
+	private static final String PRODUCT = PRODUCTS + "/*";
+	private static final String PRODUCT_STOP = PRODUCT + "/stop";
+	private static final String PRODUCT_STOCK = PRODUCT + "/stock";
 
 	private final SecurityErrorHandler securityErrorHandler;
 
@@ -26,19 +38,21 @@ public class SecurityConfig {
 		httpSecurity
 			.csrf(AbstractHttpConfigurer::disable)
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.authorizeHttpRequests(authorize ->
-				authorize.anyRequest().permitAll()    // TODO: 현재는 모든 요청을 허용하도록 설정되어 있음. 추후 인증/인가 로직 구현 필요
+			.authorizeHttpRequests(authorize -> authorize
+				.requestMatchers(HttpMethod.POST, MEMBERS, LOGIN).permitAll()
+				.requestMatchers(HttpMethod.GET, CATEGORIES, PRODUCTS, PRODUCT, PRODUCT_STOCK).permitAll()
+				.requestMatchers(HttpMethod.POST, CATEGORIES, PRODUCTS, PRODUCT_STOP).hasRole("ADMIN")
+				.requestMatchers(HttpMethod.PATCH, CATEGORY, PRODUCT, PRODUCT_STOCK).hasRole("ADMIN")
+				.anyRequest().authenticated()
 			)
-			.oauth2ResourceServer(oauth2 ->
-				oauth2
-					.jwt(Customizer.withDefaults())
-					.authenticationEntryPoint(securityErrorHandler)
-					.accessDeniedHandler(securityErrorHandler)
+			.oauth2ResourceServer(oauth2 -> oauth2
+				.jwt(Customizer.withDefaults())
+				.authenticationEntryPoint(securityErrorHandler)
+				.accessDeniedHandler(securityErrorHandler)
 			)
-			.exceptionHandling(exception ->
-				exception
-					.authenticationEntryPoint(securityErrorHandler)
-					.accessDeniedHandler(securityErrorHandler)
+			.exceptionHandling(exception -> exception
+				.authenticationEntryPoint(securityErrorHandler)
+				.accessDeniedHandler(securityErrorHandler)
 			);
 
 		return httpSecurity.build();

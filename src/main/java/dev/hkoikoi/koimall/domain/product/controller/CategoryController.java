@@ -1,6 +1,7 @@
 package dev.hkoikoi.koimall.domain.product.controller;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,6 +46,7 @@ public class CategoryController {
 	}
 
 	@PostMapping
+	@PreAuthorize("hasRole('ADMIN')")
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApiResponse<CategoryResponse> createCategory(
 		@Valid @RequestBody CreateCategoryRequest request
@@ -53,6 +55,7 @@ public class CategoryController {
 	}
 
 	@PatchMapping("/{categoryId}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public ApiResponse<CategoryResponse> updateCategory(
 		@PathVariable Long categoryId,
 		@Valid @RequestBody UpdateCategoryRequest request
