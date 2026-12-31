@@ -4,6 +4,8 @@ import static dev.hkoikoi.koimall.support.BusinessExceptionAssertions.*;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.BDDMockito.*;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -13,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.member.dto.CreateMemberRequest;
@@ -99,5 +102,38 @@ class MemberServiceTests {
 
 		// then
 		assertBusinessException(thrown, ErrorCode.MEMBER_001);
+	}
+
+	@Test
+	@DisplayName("내 정보를 조회하면 회원 정보를 반환한다.")
+	void getMemberWhenMemberExists() {
+
+		// given
+		Member member = Member.create("email@example.com", "password1", "name");
+		ReflectionTestUtils.setField(member, "id", 1L);
+		given(memberRepository.findById(1L)).willReturn(Optional.of(member));
+
+		// when
+		MemberResponse response = memberService.getMember(1L);
+
+		// then
+		assertThat(response.memberId()).isEqualTo(1L);
+		assertThat(response.email()).isEqualTo("email@example.com");
+		assertThat(response.name()).isEqualTo("name");
+		assertThat(response.role()).isEqualTo(MemberRole.USER);
+	}
+
+	@Test
+	@DisplayName("토큰의 회원이 없으면 조회를 거부한다.")
+	void rejectRetrievalWhenMemberDoesNotExist() {
+
+		// given
+		given(memberRepository.findById(1L)).willReturn(Optional.empty());
+
+		// when
+		Throwable thrown = catchThrowable(() -> memberService.getMember(1L));
+
+		// then
+		assertBusinessException(thrown, ErrorCode.AUTH_001);
 	}
 }
