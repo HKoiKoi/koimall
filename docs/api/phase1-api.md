@@ -16,4 +16,4 @@
 | [카테고리와 상품](phase1/product.md) | 카테고리 등록·수정·목록, 상품 등록·수정·조회·판매 중지 | `product` |
 | [재고](phase1/stock.md)              | 재고 조회와 조정                                       | `stock`   |
 | [회원](phase1/member.md)             | 회원 가입, 로그인, 내 정보 조회·수정                   | `member`  |
-| [주문](phase1/order.md)              | 주문 생성                                              | `order`   |
+| [주문](phase1/order.md)              | 주문 생성, 내 주문 목록·상세 조회                      | `order`   |
