@@ -20,6 +20,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.member.dto.CreateMemberRequest;
 import dev.hkoikoi.koimall.domain.member.dto.MemberResponse;
+import dev.hkoikoi.koimall.domain.member.dto.UpdateMemberRequest;
 import dev.hkoikoi.koimall.domain.member.entity.Member;
 import dev.hkoikoi.koimall.domain.member.entity.MemberRole;
 import dev.hkoikoi.koimall.domain.member.repository.MemberRepository;
@@ -109,7 +110,7 @@ class MemberServiceTests {
 	void getMemberWhenMemberExists() {
 
 		// given
-		Member member = Member.create("email@example.com", "password1", "name");
+		Member member = Member.create("email@example.com", "encodedPassword", "name");
 		ReflectionTestUtils.setField(member, "id", 1L);
 		given(memberRepository.findById(1L)).willReturn(Optional.of(member));
 
@@ -132,6 +133,36 @@ class MemberServiceTests {
 
 		// when
 		Throwable thrown = catchThrowable(() -> memberService.getMember(1L));
+
+		// then
+		assertBusinessException(thrown, ErrorCode.AUTH_001);
+	}
+
+	@Test
+	@DisplayName("내 이름을 수정한다.")
+	void updateMemberWhenMemberExists() {
+
+		// given
+		Member member = Member.create("email@example.com", "encodedPassword", "name");
+		given(memberRepository.findById(1L)).willReturn(Optional.of(member));
+
+		// when
+		MemberResponse response = memberService.updateMember(1L, new UpdateMemberRequest("newName"));
+
+		// then
+		assertThat(response.name()).isEqualTo("newName");
+		assertThat(member.getName()).isEqualTo("newName");
+	}
+
+	@Test
+	@DisplayName("토큰의 회원이 없으면 수정을 거부한다.")
+	void rejectUpdateWhenMemberDoesNotExist() {
+
+		// given
+		given(memberRepository.findById(1L)).willReturn(Optional.empty());
+
+		// when
+		Throwable thrown = catchThrowable(() -> memberService.updateMember(1L, new UpdateMemberRequest("newName")));
 
 		// then
 		assertBusinessException(thrown, ErrorCode.AUTH_001);

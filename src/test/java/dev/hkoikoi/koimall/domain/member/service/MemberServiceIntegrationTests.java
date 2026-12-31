@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.member.dto.CreateMemberRequest;
 import dev.hkoikoi.koimall.domain.member.dto.MemberResponse;
+import dev.hkoikoi.koimall.domain.member.dto.UpdateMemberRequest;
 import dev.hkoikoi.koimall.domain.member.entity.Member;
 import dev.hkoikoi.koimall.domain.member.repository.MemberRepository;
 import dev.hkoikoi.koimall.support.IntegrationTestSupport;
@@ -64,5 +65,20 @@ class MemberServiceIntegrationTests extends IntegrationTestSupport {
 		assertBusinessException(thrown, ErrorCode.MEMBER_001);
 
 		assertThat(memberRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("수정한 이름은 DB에 저장된다.")
+	void saveNameWhenMemberIsUpdated() {
+
+		// given
+		Long memberId = memberService.createMember(REQUEST).memberId();
+
+		// when
+		memberService.updateMember(memberId, new UpdateMemberRequest("newName"));
+
+		// then
+		Member member = memberRepository.findById(memberId).orElseThrow();
+		assertThat(member.getName()).isEqualTo("newName");
 	}
 }
