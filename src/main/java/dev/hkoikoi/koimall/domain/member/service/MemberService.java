@@ -36,6 +36,14 @@ public class MemberService {
 		}
 	}
 
+	public MemberResponse getMember(Long memberId) {
+
+		Member member = memberRepository.findById(memberId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.AUTH_001));
+
+		return MemberResponse.from(member);
+	}
+
 	@Transactional
 	public MemberResponse createMember(CreateMemberRequest request) {
 
