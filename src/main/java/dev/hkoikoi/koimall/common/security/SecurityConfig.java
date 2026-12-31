@@ -26,6 +26,7 @@ public class SecurityConfig {
 	private static final String PRODUCT = PRODUCTS + "/*";
 	private static final String PRODUCT_STOP = PRODUCT + "/stop";
 	private static final String PRODUCT_STOCK = PRODUCT + "/stock";
+	private static final String ORDERS = "/api/v1/orders";
 
 	private final SecurityErrorHandler securityErrorHandler;
 
@@ -40,6 +41,7 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.GET, CATEGORIES, PRODUCTS, PRODUCT, PRODUCT_STOCK).permitAll()
 				.requestMatchers(HttpMethod.POST, CATEGORIES, PRODUCTS, PRODUCT_STOP).hasRole("ADMIN")
 				.requestMatchers(HttpMethod.PATCH, CATEGORY, PRODUCT, PRODUCT_STOCK).hasRole("ADMIN")
+				.requestMatchers(HttpMethod.POST, ORDERS).hasRole("USER")
 				.anyRequest().authenticated()
 			)
 			.oauth2ResourceServer(oauth2 -> oauth2

@@ -1,5 +1,7 @@
 package dev.hkoikoi.koimall.domain.product.service;
 
+import java.util.List;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,6 +12,7 @@ import dev.hkoikoi.koimall.common.response.PageResponse;
 import dev.hkoikoi.koimall.common.util.TextUtils;
 import dev.hkoikoi.koimall.domain.product.dto.CreateProductRequest;
 import dev.hkoikoi.koimall.domain.product.dto.ProductResponse;
+import dev.hkoikoi.koimall.domain.product.dto.ProductSnapshotResponse;
 import dev.hkoikoi.koimall.domain.product.dto.ProductSort;
 import dev.hkoikoi.koimall.domain.product.dto.ProductSummaryResponse;
 import dev.hkoikoi.koimall.domain.product.dto.UpdateProductRequest;
@@ -39,6 +42,12 @@ public class ProductService {
 		Product product = findProduct(productId);
 
 		return ProductResponse.from(product);
+	}
+
+	public List<ProductSnapshotResponse> getProductSnapshots(List<Long> productIds) {
+		return productRepository.findAllById(productIds).stream()
+			.map(ProductSnapshotResponse::from)
+			.toList();
 	}
 
 	public StockResponse getProductStock(Long productId) {
