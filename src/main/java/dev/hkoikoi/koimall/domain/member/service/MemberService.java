@@ -9,6 +9,7 @@ import dev.hkoikoi.koimall.common.exception.BusinessException;
 import dev.hkoikoi.koimall.common.exception.ErrorCode;
 import dev.hkoikoi.koimall.domain.member.dto.CreateMemberRequest;
 import dev.hkoikoi.koimall.domain.member.dto.MemberResponse;
+import dev.hkoikoi.koimall.domain.member.dto.UpdateMemberRequest;
 import dev.hkoikoi.koimall.domain.member.entity.Member;
 import dev.hkoikoi.koimall.domain.member.repository.MemberRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,10 @@ public class MemberService {
 		}
 	}
 
+	public MemberResponse getMember(Long memberId) {
+		return MemberResponse.from(findMember(memberId));
+	}
+
 	@Transactional
 	public MemberResponse createMember(CreateMemberRequest request) {
 
@@ -48,5 +53,20 @@ public class MemberService {
 		writeWithUniqueEmail(() -> memberRepository.saveAndFlush(member));
 
 		return MemberResponse.from(member);
+	}
+
+	@Transactional
+	public MemberResponse updateMember(Long memberId, UpdateMemberRequest request) {
+
+		Member member = findMember(memberId);
+
+		member.changeName(request.name());
+
+		return MemberResponse.from(member);
+	}
+
+	private Member findMember(Long memberId) {
+		return memberRepository.findById(memberId)
+			.orElseThrow(() -> new BusinessException(ErrorCode.AUTH_001));
 	}
 }
